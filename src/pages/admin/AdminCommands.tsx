@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import AdminLayout from "@/components/admin/AdminLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Plus, Trash2, Edit2, Check, X } from "lucide-react";
+
+interface Command {
+  id: string;
+  name: string;
+  description: string;
+  usage: string;
+  category: string;
+  sort_order: number;
+  enabled: boolean;
+}
+
+const AdminCommands = () => {
+  const [commands, setCommands] = useState<Command[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", description: "", usage: "", category: "General" });
+  const [adding, setAdding] = useState(false);
+
+  const load = () => {
+    supabase.from("commands").select("*").order("sort_order").then(({ data }) => {
+      if (data) setCommands(data);
+    });
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const save = async () => {
+    if (editing) {
+      await supabase.from("commands").update(form).eq("id", editing);
+    } else {
+      await supabase.from("commands").insert({ ...form, sort_order: commands.length });
+    }
+    setEditing(null);
+    setAdding(false);
+    setForm({ name: "", description: "", usage: "", category: "General" });
+    load();
+  };
+
+  const remove = async (id: string) => {
+    await supabase.from("commands").delete().eq("id", id);
+    load();
+  };
+
+  const toggle = async (id: string, enabled: boolean) => {
+    await supabase.from("commands").update({ enabled: !enabled }).eq("id", id);
+    load();
+  };
+
+  const startEdit = (cmd: Command) => {
+    setEditing(cmd.id);
+    setForm({ name: cmd.name, description: cmd.description, usage: cmd.usage, category: cmd.category });
+    setAdding(true);
+  };
+
+  return (
+    <AdminLayout>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-foreground">Commands Manager</h1>
+        <Button onClick={() => { setAdding(true); setEditing(null); setForm({ name: "", description: "", usage: "", category: "General" }); }} size="sm">
+          <Plus size={14} /> Add Command
+        </Button>
+      </div>
+
+      {adding && (
+        <div className="glass rounded-xl p-4 mb-6 space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-muted/50" />
+            <Input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="bg-muted/50" />
+          </div>
+          <Textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="bg-muted/50" />
+          <Input placeholder="Usage (e.g. /ban @user)" value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} className="bg-muted/50" />
+          <div className="flex gap-2">
+            <Button onClick={save} size="sm"><Check size={14} /> {editing ? "Update" : "Add"}</Button>
+            <Button variant="ghost" size="sm" onClick={() => { setAdding(false); setEditing(null); }}><X size={14} /> Cancel</Button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {commands.map((cmd) => (
+          <div key={cmd.id} className="glass rounded-lg p-4 flex items-center justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <code className="text-primary font-mono text-sm font-semibold">/{cmd.name}</code>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-secondary/20 text-secondary">{cmd.category}</span>
+                {!cmd.enabled && <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">Disabled</span>}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">{cmd.description}</p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => toggle(cmd.id, cmd.enabled)} className="h-8 w-8">
+                <span className={`w-2 h-2 rounded-full ${cmd.enabled ? "bg-neon-green" : "bg-destructive"}`} />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => startEdit(cmd)} className="h-8 w-8"><Edit2 size={14} /></Button>
+              <Button variant="ghost" size="icon" onClick={() => remove(cmd.id)} className="h-8 w-8 text-destructive"><Trash2 size={14} /></Button>
+            </div>
+          </div>
+        ))}
+        {commands.length === 0 && <p className="text-muted-foreground text-sm text-center py-8">No commands yet. Add one to get started.</p>}
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default AdminCommands;
