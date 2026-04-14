@@ -1,0 +1,149 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  LayoutDashboard, Terminal, Activity, ToggleLeft, Settings, FileText,
+  MessageSquare, Megaphone, Clock, Users, Flag, BarChart3, Shield,
+  Key, Download, Code, Webhook, Bell, Wrench, LogOut, ChevronLeft, ChevronRight,
+  Globe, Link2, Navigation, Type, Search as SearchIcon
+} from "lucide-react";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
+
+const sections = [
+  {
+    title: "Bot Management",
+    items: [
+      { to: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+      { to: "/admin/commands", icon: Terminal, label: "Commands" },
+      { to: "/admin/uptime", icon: Activity, label: "Uptime" },
+      { to: "/admin/bot-status", icon: ToggleLeft, label: "Bot Status" },
+      { to: "/admin/stats", icon: BarChart3, label: "Server Stats" },
+      { to: "/admin/feature-flags", icon: Flag, label: "Feature Flags" },
+    ],
+  },
+  {
+    title: "Content",
+    items: [
+      { to: "/admin/hero", icon: Type, label: "Hero Editor" },
+      { to: "/admin/faq", icon: FileText, label: "FAQ Manager" },
+      { to: "/admin/announcement", icon: Megaphone, label: "Announcement" },
+      { to: "/admin/changelog", icon: Clock, label: "Changelog" },
+      { to: "/admin/team", icon: Users, label: "Team Members" },
+    ],
+  },
+  {
+    title: "Site Settings",
+    items: [
+      { to: "/admin/theme", icon: Settings, label: "Theme" },
+      { to: "/admin/seo", icon: SearchIcon, label: "SEO" },
+      { to: "/admin/social-links", icon: Link2, label: "Social Links" },
+      { to: "/admin/footer", icon: Globe, label: "Footer" },
+      { to: "/admin/nav-links", icon: Navigation, label: "Nav Links" },
+      { to: "/admin/privacy-links", icon: Shield, label: "Privacy/TOS Links" },
+    ],
+  },
+  {
+    title: "Analytics",
+    items: [
+      { to: "/admin/page-views", icon: BarChart3, label: "Page Views" },
+      { to: "/admin/uptime-history", icon: Activity, label: "Uptime History" },
+      { to: "/admin/api-health", icon: Activity, label: "API Health" },
+      { to: "/admin/error-log", icon: FileText, label: "Error Log" },
+      { to: "/admin/visitors", icon: Users, label: "Visitors" },
+    ],
+  },
+  {
+    title: "Security",
+    items: [
+      { to: "/admin/activity-log", icon: Shield, label: "Activity Log" },
+      { to: "/admin/sessions", icon: Key, label: "Sessions" },
+      { to: "/admin/2fa", icon: Shield, label: "2FA Setup" },
+      { to: "/admin/password", icon: Key, label: "Password" },
+      { to: "/admin/login-history", icon: Clock, label: "Login History" },
+    ],
+  },
+  {
+    title: "Communication",
+    items: [
+      { to: "/admin/discord-webhook", icon: Webhook, label: "Discord Webhook" },
+      { to: "/admin/notifications", icon: Bell, label: "Notifications" },
+      { to: "/admin/maintenance", icon: Wrench, label: "Maintenance" },
+    ],
+  },
+  {
+    title: "Advanced",
+    items: [
+      { to: "/admin/api-keys", icon: Key, label: "API Keys" },
+      { to: "/admin/export", icon: Download, label: "Data Export" },
+      { to: "/admin/backup", icon: Download, label: "Backup/Restore" },
+      { to: "/admin/custom-css", icon: Code, label: "Custom CSS" },
+    ],
+  },
+];
+
+const AdminSidebar = () => {
+  const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+  const { logout } = useAdminAuth();
+
+  return (
+    <aside
+      className={`fixed top-0 left-0 h-screen glass border-r border-border/30 z-50 flex flex-col transition-all duration-300 ${
+        collapsed ? "w-16" : "w-60"
+      }`}
+    >
+      <div className="flex items-center justify-between p-4 border-b border-border/30">
+        {!collapsed && (
+          <span className="font-bold text-sm text-foreground">
+            Gallium<span className="text-primary">Admin</span>
+          </span>
+        )}
+        <button onClick={() => setCollapsed(!collapsed)} className="text-muted-foreground hover:text-foreground">
+          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">
+        {sections.map((section) => (
+          <div key={section.title} className="mb-2">
+            {!collapsed && (
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold px-4 py-1">
+                {section.title}
+              </p>
+            )}
+            {section.items.map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`flex items-center gap-3 px-4 py-1.5 mx-2 rounded-lg text-xs font-medium transition-all ${
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
+                  title={collapsed ? item.label : undefined}
+                >
+                  <item.icon size={14} />
+                  {!collapsed && <span>{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <div className="p-3 border-t border-border/30">
+        <button
+          onClick={logout}
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-destructive hover:bg-destructive/10 transition-all w-full"
+          title={collapsed ? "Logout" : undefined}
+        >
+          <LogOut size={14} />
+          {!collapsed && <span>Logout</span>}
+        </button>
+      </div>
+    </aside>
+  );
+};
+
+export default AdminSidebar;
