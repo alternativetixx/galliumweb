@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const AdminHero = () => {
   const [title, setTitle] = useState("Meet");
-  const [highlight, setHighlight] = useState("GalliumBOT");
+  const [highlight, setHighlight] = useState("Gallium");
   const [subtitle, setSubtitle] = useState("");
   const [ctaText, setCtaText] = useState("Add to Discord");
   const [ctaLink, setCtaLink] = useState("https://discord.gg/gallium");

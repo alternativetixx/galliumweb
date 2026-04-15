@@ -20,6 +20,7 @@ const Support = () => (
           target="_blank"
           rel="noopener noreferrer"
           className="glass rounded-xl p-6 flex items-center gap-4 hover:border-primary/30 transition-all block"
+          whileHover={{ y: -3 }}
         >
           <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
             <MessageCircle className="w-6 h-6 text-primary" />
@@ -36,13 +37,14 @@ const Support = () => (
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="glass rounded-xl p-6 flex items-center gap-4"
+          whileHover={{ y: -3 }}
         >
           <div className="w-12 h-12 rounded-lg bg-secondary/10 border border-secondary/30 flex items-center justify-center">
             <Mail className="w-6 h-6 text-secondary" />
           </div>
           <div>
             <h3 className="font-semibold text-foreground">Email</h3>
-            <p className="text-sm text-muted-foreground">support@galliumbot.com</p>
+            <p className="text-sm text-muted-foreground">support@gallium.dev</p>
           </div>
         </motion.div>
       </div>

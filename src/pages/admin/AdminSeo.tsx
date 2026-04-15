@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
 const AdminSeo = () => {
-  const [title, setTitle] = useState("GalliumBOT - Discord Bot");
+  const [title, setTitle] = useState("Gallium - Discord Bot");
   const [description, setDescription] = useState("");
 
   useEffect(() => {

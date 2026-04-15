@@ -29,22 +29,19 @@ const Privacy = () => {
         </motion.div>
 
         <div className="flex gap-2 justify-center mb-8">
-          <button
-            onClick={() => setActiveTab("website")}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              activeTab === "website" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            Website
-          </button>
-          <button
-            onClick={() => setActiveTab("bot")}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              activeTab === "bot" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            Bot
-          </button>
+          {(["website", "bot"] as const).map((tab) => (
+            <motion.button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize ${
+                activeTab === tab ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {tab}
+            </motion.button>
+          ))}
         </div>
 
         {activeTab === "website" ? (
@@ -55,21 +52,22 @@ const Privacy = () => {
             <h3 className="text-foreground">Information We Collect</h3>
             <p className="text-muted-foreground">Anonymous page view statistics to improve our website. No personally identifiable information is collected from website visitors.</p>
             <h3 className="text-foreground">Contact</h3>
-            <p className="text-muted-foreground">For privacy inquiries, please contact us through our Discord server or email support@galliumbot.com.</p>
+            <p className="text-muted-foreground">For privacy inquiries, please contact us through our Discord server or email support@gallium.dev.</p>
           </motion.div>
         ) : (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass rounded-xl p-6 text-center">
             {botPrivacyUrl ? (
               <div>
                 <p className="text-muted-foreground mb-4">The bot's privacy policy is hosted externally.</p>
-                <a
+                <motion.a
                   href={botPrivacyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all"
+                  whileHover={{ scale: 1.05 }}
                 >
                   View Bot Privacy Policy
-                </a>
+                </motion.a>
               </div>
             ) : (
               <p className="text-muted-foreground">Bot privacy policy will be available soon.</p>
