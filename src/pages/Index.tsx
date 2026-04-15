@@ -20,7 +20,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
+    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" as const },
   }),
 };
 
@@ -31,7 +31,7 @@ const glowPulse = {
       "0 0 40px hsl(var(--primary) / 0.2)",
       "0 0 20px hsl(var(--primary) / 0.1)",
     ],
-    transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+    transition: { duration: 3, repeat: Infinity, ease: "easeInOut" as const },
   },
 };
 
