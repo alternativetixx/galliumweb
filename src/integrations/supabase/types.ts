@@ -41,6 +41,63 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          read: boolean
+          title: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string
+          read?: boolean
+          title: string
+          type?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          read?: boolean
+          title?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      admin_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          ip_address: string | null
+          session_token: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          ip_address?: string | null
+          session_token: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ip_address?: string | null
+          session_token?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           created_at: string
@@ -64,6 +121,51 @@ export type Database = {
           is_active?: boolean
           key_value?: string
           name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bot_instances: {
+        Row: {
+          api_key: string
+          avatar_url: string | null
+          bot_id: string
+          bot_name: string | null
+          created_at: string
+          extra_data: Json | null
+          guild_count: number | null
+          id: string
+          last_ping: string | null
+          member_count: number | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          api_key: string
+          avatar_url?: string | null
+          bot_id?: string
+          bot_name?: string | null
+          created_at?: string
+          extra_data?: Json | null
+          guild_count?: number | null
+          id?: string
+          last_ping?: string | null
+          member_count?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string
+          avatar_url?: string | null
+          bot_id?: string
+          bot_name?: string | null
+          created_at?: string
+          extra_data?: Json | null
+          guild_count?: number | null
+          id?: string
+          last_ping?: string | null
+          member_count?: number | null
+          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -158,6 +260,36 @@ export type Database = {
         }
         Relationships: []
       }
+      error_logs: {
+        Row: {
+          created_at: string
+          error_message: string
+          error_stack: string | null
+          id: string
+          resolved: boolean | null
+          severity: string | null
+          source: string | null
+        }
+        Insert: {
+          created_at?: string
+          error_message: string
+          error_stack?: string | null
+          id?: string
+          resolved?: boolean | null
+          severity?: string | null
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          error_message?: string
+          error_stack?: string | null
+          id?: string
+          resolved?: boolean | null
+          severity?: string | null
+          source?: string | null
+        }
+        Relationships: []
+      }
       faq_entries: {
         Row: {
           answer: string
@@ -209,6 +341,33 @@ export type Database = {
           id?: string
           name?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      login_history: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          ip_address: string | null
+          success: boolean
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          ip_address?: string | null
+          success?: boolean
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: string | null
+          success?: boolean
+          user_agent?: string | null
         }
         Relationships: []
       }
