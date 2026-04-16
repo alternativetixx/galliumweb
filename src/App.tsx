@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import MaintenanceGate from "./components/MaintenanceGate";
 import CustomCssInjector from "./components/CustomCssInjector";
+import ParticleField from "./components/ParticleField";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -18,6 +19,7 @@ import About from "./pages/About";
 import Support from "./pages/Support";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import StatusPage from "./pages/Status";
 import NotFound from "./pages/NotFound";
 
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -55,6 +57,8 @@ import AdminApiKeys from "./pages/admin/AdminApiKeys";
 import AdminExport from "./pages/admin/AdminExport";
 import AdminBackup from "./pages/admin/AdminBackup";
 import AdminCustomCss from "./pages/admin/AdminCustomCss";
+import AdminLogo from "./pages/admin/AdminLogo";
+import AdminWebhookNotifications from "./pages/admin/AdminWebhookNotifications";
 
 const queryClient = new QueryClient();
 
@@ -66,6 +70,7 @@ const AppLayout = () => {
   return (
     <>
       <CustomCssInjector />
+      {!isAdmin && <ParticleField />}
       {!isAdmin && <Navbar />}
       {!isAdmin && <AnnouncementBanner />}
       <Routes>
@@ -77,6 +82,7 @@ const AppLayout = () => {
         <Route path="/support" element={<Support />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/status" element={<StatusPage />} />
 
         {/* Admin */}
         <Route path="/admin" element={<AdminLogin />} />
@@ -114,6 +120,8 @@ const AppLayout = () => {
         <Route path="/admin/export" element={<AdminExport />} />
         <Route path="/admin/backup" element={<AdminBackup />} />
         <Route path="/admin/custom-css" element={<AdminCustomCss />} />
+        <Route path="/admin/logo" element={<AdminLogo />} />
+        <Route path="/admin/webhook-notifications" element={<AdminWebhookNotifications />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

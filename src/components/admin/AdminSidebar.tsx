@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Terminal, Activity, ToggleLeft, Settings, FileText,
   MessageSquare, Megaphone, Clock, Users, Flag, BarChart3, Shield,
   Key, Download, Code, Webhook, Bell, Wrench, LogOut, ChevronLeft, ChevronRight,
-  Globe, Link2, Navigation, Type, Search as SearchIcon
+  Globe, Link2, Navigation, Type, Search as SearchIcon, Image, BellRing, Bot
 } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 
@@ -28,6 +28,7 @@ const sections = [
       { to: "/admin/announcement", icon: Megaphone, label: "Announcement" },
       { to: "/admin/changelog", icon: Clock, label: "Changelog" },
       { to: "/admin/team", icon: Users, label: "Team Members" },
+      { to: "/admin/logo", icon: Image, label: "Logo" },
     ],
   },
   {
@@ -46,7 +47,7 @@ const sections = [
     items: [
       { to: "/admin/page-views", icon: BarChart3, label: "Page Views" },
       { to: "/admin/uptime-history", icon: Activity, label: "Uptime History" },
-      { to: "/admin/api-health", icon: Activity, label: "API Health" },
+      { to: "/admin/api-health", icon: Bot, label: "API Health" },
       { to: "/admin/error-log", icon: FileText, label: "Error Log" },
       { to: "/admin/visitors", icon: Users, label: "Visitors" },
     ],
@@ -65,6 +66,7 @@ const sections = [
     title: "Communication",
     items: [
       { to: "/admin/discord-webhook", icon: Webhook, label: "Discord Webhook" },
+      { to: "/admin/webhook-notifications", icon: BellRing, label: "Webhook Alerts" },
       { to: "/admin/notifications", icon: Bell, label: "Notifications" },
       { to: "/admin/maintenance", icon: Wrench, label: "Maintenance" },
     ],
@@ -87,17 +89,17 @@ const AdminSidebar = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 h-screen glass border-r border-border/30 z-50 flex flex-col transition-all duration-300 ${
+      className={`fixed top-0 left-0 h-screen glass-strong border-r border-border/30 z-50 flex flex-col transition-all duration-300 ${
         collapsed ? "w-16" : "w-60"
       }`}
     >
       <div className="flex items-center justify-between p-4 border-b border-border/30">
         {!collapsed && (
-          <span className="font-bold text-sm text-foreground">
+          <span className="font-black text-sm text-foreground tracking-tight">
             Gallium<span className="text-primary">Admin</span>
           </span>
         )}
-        <button onClick={() => setCollapsed(!collapsed)} className="text-muted-foreground hover:text-foreground">
+        <button onClick={() => setCollapsed(!collapsed)} className="text-muted-foreground hover:text-foreground transition-colors">
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
@@ -106,7 +108,7 @@ const AdminSidebar = () => {
         {sections.map((section) => (
           <div key={section.title} className="mb-2">
             {!collapsed && (
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold px-4 py-1">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-bold px-4 py-1">
                 {section.title}
               </p>
             )}
@@ -118,8 +120,8 @@ const AdminSidebar = () => {
                   to={item.to}
                   className={`flex items-center gap-3 px-4 py-1.5 mx-2 rounded-lg text-xs font-medium transition-all ${
                     active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                   }`}
                   title={collapsed ? item.label : undefined}
                 >
