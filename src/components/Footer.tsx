@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Github, MessageCircle, Heart } from "lucide-react";
+import { MessageCircle, Heart, Code } from "lucide-react";
 
 const Footer = () => (
   <footer className="border-t border-border/30 mt-20 relative">
