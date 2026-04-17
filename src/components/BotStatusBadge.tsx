@@ -46,7 +46,7 @@ const BotStatusBadge = ({ size = "md" }: { size?: "sm" | "md" | "lg" }) => {
     const interval = setInterval(checkStatus, 10000); // check every 10s
 
     const channel = supabase
-      .channel("bot-status-badge")
+      .channel(`bot-status-badge-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, () => checkStatus())
       .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, () => checkStatus())
       .subscribe();
