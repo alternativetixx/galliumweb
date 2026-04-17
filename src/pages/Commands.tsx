@@ -1,8 +1,15 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Terminal, Hash, ChevronRight } from "lucide-react";
+import { Search, Terminal, Star, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+
+const getVisitorId = () => {
+  let id = localStorage.getItem("visitor_id");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("visitor_id", id); }
+  return id;
+};
 
 interface Command {
   id: string;
