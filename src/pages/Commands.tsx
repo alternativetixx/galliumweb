@@ -1,8 +1,15 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Terminal, Hash, ChevronRight } from "lucide-react";
+import { Search, Terminal, Star, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+
+const getVisitorId = () => {
+  let id = localStorage.getItem("visitor_id");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("visitor_id", id); }
+  return id;
+};
 
 interface Command {
   id: string;
@@ -28,6 +35,16 @@ const Commands = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [hoveredCmd, setHoveredCmd] = useState<string | null>(null);
+  const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [showOnlyFavs, setShowOnlyFavs] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const visitorId = getVisitorId();
+
+  const loadFavs = () => {
+    supabase.from("command_favorites").select("command_id").eq("visitor_id", visitorId).then(({ data }) => {
+      if (data) setFavs(new Set(data.map((f: any) => f.command_id)));
+    });
+  };
 
   const loadCommands = () => {
     supabase.from("commands").select("*").eq("enabled", true).order("sort_order").then(({ data }) => {
@@ -38,17 +55,34 @@ const Commands = () => {
 
   useEffect(() => {
     loadCommands();
+    loadFavs();
     const channel = supabase
-      .channel("commands-rt")
+      .channel(`commands-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "commands" }, () => loadCommands())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  const toggleFav = async (id: string) => {
+    if (favs.has(id)) {
+      await supabase.from("command_favorites").delete().eq("visitor_id", visitorId).eq("command_id", id);
+      const n = new Set(favs); n.delete(id); setFavs(n);
+    } else {
+      await supabase.from("command_favorites").insert({ visitor_id: visitorId, command_id: id });
+      setFavs(new Set([...favs, id]));
+    }
+  };
+
+  const copyCmd = (text: string, id: string) => {
+    navigator.clipboard.writeText(text); setCopied(id);
+    toast.success("Copied!"); setTimeout(() => setCopied(null), 1200);
+  };
+
   const categories = ["All", ...Array.from(new Set(commands.map((c) => c.category)))];
   const filtered = commands.filter(
     (c) =>
       (activeCategory === "All" || c.category === activeCategory) &&
+      (!showOnlyFavs || favs.has(c.id)) &&
       (c.name.toLowerCase().includes(search.toLowerCase()) ||
         c.description.toLowerCase().includes(search.toLowerCase()))
   );
@@ -145,6 +179,16 @@ const Commands = () => {
               </motion.button>
             );
           })}
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+            onClick={() => setShowOnlyFavs((v) => !v)}
+            whileHover={{ scale: 1.08, y: -2 }} whileTap={{ scale: 0.95 }}
+            className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
+              showOnlyFavs ? "bg-[hsl(var(--neon-orange))] text-background shadow-lg" : "bg-card/50 text-muted-foreground border border-border/30 hover:border-[hsl(var(--neon-orange))]/30"
+            }`}
+          >
+            <Star size={14} className={showOnlyFavs ? "fill-current" : ""} /> Favorites ({favs.size})
+          </motion.button>
         </motion.div>
 
         {/* Commands grid */}
@@ -174,11 +218,17 @@ const Commands = () => {
                     className={`absolute inset-0 bg-gradient-to-br ${colors.split(" ").slice(0, 2).join(" ")} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
                   />
                   <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-3">
-                      <code className="text-primary font-mono font-bold text-base">{cmd.name}</code>
-                      <span className={`text-[10px] px-2.5 py-1 rounded-full bg-gradient-to-r ${colors} font-semibold uppercase tracking-wider`}>
-                        {cmd.category}
-                      </span>
+                    <div className="flex items-start justify-between mb-3 gap-2">
+                      <code className="text-primary font-mono font-bold text-base flex-1 min-w-0 truncate">{cmd.name}</code>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button onClick={() => copyCmd(cmd.name, cmd.id)} className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Copy">
+                          {copied === cmd.id ? <Check size={12} /> : <Copy size={12} />}
+                        </button>
+                        <button onClick={() => toggleFav(cmd.id)} className="p-1.5 rounded-lg hover:bg-[hsl(var(--neon-orange))]/10 transition-colors" title="Favorite">
+                          <Star size={12} className={favs.has(cmd.id) ? "fill-[hsl(var(--neon-orange))] text-[hsl(var(--neon-orange))]" : "text-muted-foreground"} />
+                        </button>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r ${colors} font-semibold uppercase tracking-wider`}>{cmd.category}</span>
+                      </div>
                     </div>
                     <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{cmd.description}</p>
                     {cmd.usage && (

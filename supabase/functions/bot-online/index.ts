@@ -83,7 +83,26 @@ Deno.serve(async (req) => {
       api_endpoint: "bot-heartbeat",
     });
 
-    // Check if bot was previously offline and send Discord webhook notification
+    // If recovering from offline: close open incident + notify
+    if (bot.status === "offline") {
+      const { data: openIncident } = await supabase
+        .from("downtime_incidents")
+        .select("*")
+        .eq("bot_id", bot.bot_id)
+        .is("ended_at", null)
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (openIncident) {
+        const startedMs = new Date(openIncident.started_at).getTime();
+        const duration = Math.round((Date.now() - startedMs) / 1000);
+        await supabase.from("downtime_incidents").update({
+          ended_at: new Date().toISOString(),
+          duration_seconds: duration,
+          resolved: true,
+        }).eq("id", openIncident.id);
+      }
+    }
     if (bot.status === "offline") {
       const { data: webhooks } = await supabase
         .from("discord_webhooks")

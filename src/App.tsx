@@ -20,6 +20,7 @@ import Support from "./pages/Support";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import StatusPage from "./pages/Status";
+import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
 
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -59,6 +60,11 @@ import AdminBackup from "./pages/admin/AdminBackup";
 import AdminCustomCss from "./pages/admin/AdminCustomCss";
 import AdminLogo from "./pages/admin/AdminLogo";
 import AdminWebhookNotifications from "./pages/admin/AdminWebhookNotifications";
+import AdminIncidents from "./pages/admin/AdminIncidents";
+import AdminMaintenanceWindows from "./pages/admin/AdminMaintenanceWindows";
+import AdminBlog from "./pages/admin/AdminBlog";
+import AdminSubscribers from "./pages/admin/AdminSubscribers";
+import AdminConfirmSettings from "./pages/admin/AdminConfirmSettings";
 
 const queryClient = new QueryClient();
 
@@ -83,6 +89,7 @@ const AppLayout = () => {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/status" element={<StatusPage />} />
+        <Route path="/blog" element={<Blog />} />
 
         {/* Admin */}
         <Route path="/admin" element={<AdminLogin />} />
@@ -122,6 +129,11 @@ const AppLayout = () => {
         <Route path="/admin/custom-css" element={<AdminCustomCss />} />
         <Route path="/admin/logo" element={<AdminLogo />} />
         <Route path="/admin/webhook-notifications" element={<AdminWebhookNotifications />} />
+        <Route path="/admin/incidents" element={<AdminIncidents />} />
+        <Route path="/admin/maintenance-windows" element={<AdminMaintenanceWindows />} />
+        <Route path="/admin/blog" element={<AdminBlog />} />
+        <Route path="/admin/subscribers" element={<AdminSubscribers />} />
+        <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>
