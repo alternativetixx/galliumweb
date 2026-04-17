@@ -125,6 +125,45 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_posts: {
+        Row: {
+          content: string
+          cover_url: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          published: boolean
+          published_at: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bot_instances: {
         Row: {
           api_key: string
@@ -200,6 +239,35 @@ export type Database = {
         }
         Relationships: []
       }
+      command_favorites: {
+        Row: {
+          command_id: string
+          created_at: string
+          id: string
+          visitor_id: string
+        }
+        Insert: {
+          command_id: string
+          created_at?: string
+          id?: string
+          visitor_id: string
+        }
+        Update: {
+          command_id?: string
+          created_at?: string
+          id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "command_favorites_command_id_fkey"
+            columns: ["command_id"]
+            isOneToOne: false
+            referencedRelation: "commands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commands: {
         Row: {
           category: string
@@ -257,6 +325,39 @@ export type Database = {
           name?: string
           updated_at?: string
           webhook_url?: string
+        }
+        Relationships: []
+      }
+      downtime_incidents: {
+        Row: {
+          bot_id: string
+          created_at: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          reason: string | null
+          resolved: boolean
+          started_at: string
+        }
+        Insert: {
+          bot_id?: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          reason?: string | null
+          resolved?: boolean
+          started_at?: string
+        }
+        Update: {
+          bot_id?: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          reason?: string | null
+          resolved?: boolean
+          started_at?: string
         }
         Relationships: []
       }
@@ -371,6 +472,39 @@ export type Database = {
         }
         Relationships: []
       }
+      maintenance_windows: {
+        Row: {
+          created_at: string
+          description: string | null
+          ends_at: string
+          id: string
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          id?: string
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          id?: string
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           created_at: string
@@ -416,6 +550,27 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: Json
+        }
+        Relationships: []
+      }
+      status_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          verified?: boolean
         }
         Relationships: []
       }
