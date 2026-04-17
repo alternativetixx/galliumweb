@@ -35,6 +35,16 @@ const Commands = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [hoveredCmd, setHoveredCmd] = useState<string | null>(null);
+  const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [showOnlyFavs, setShowOnlyFavs] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const visitorId = getVisitorId();
+
+  const loadFavs = () => {
+    supabase.from("command_favorites").select("command_id").eq("visitor_id", visitorId).then(({ data }) => {
+      if (data) setFavs(new Set(data.map((f: any) => f.command_id)));
+    });
+  };
 
   const loadCommands = () => {
     supabase.from("commands").select("*").eq("enabled", true).order("sort_order").then(({ data }) => {
@@ -45,17 +55,34 @@ const Commands = () => {
 
   useEffect(() => {
     loadCommands();
+    loadFavs();
     const channel = supabase
-      .channel("commands-rt")
+      .channel(`commands-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "commands" }, () => loadCommands())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  const toggleFav = async (id: string) => {
+    if (favs.has(id)) {
+      await supabase.from("command_favorites").delete().eq("visitor_id", visitorId).eq("command_id", id);
+      const n = new Set(favs); n.delete(id); setFavs(n);
+    } else {
+      await supabase.from("command_favorites").insert({ visitor_id: visitorId, command_id: id });
+      setFavs(new Set([...favs, id]));
+    }
+  };
+
+  const copyCmd = (text: string, id: string) => {
+    navigator.clipboard.writeText(text); setCopied(id);
+    toast.success("Copied!"); setTimeout(() => setCopied(null), 1200);
+  };
+
   const categories = ["All", ...Array.from(new Set(commands.map((c) => c.category)))];
   const filtered = commands.filter(
     (c) =>
       (activeCategory === "All" || c.category === activeCategory) &&
+      (!showOnlyFavs || favs.has(c.id)) &&
       (c.name.toLowerCase().includes(search.toLowerCase()) ||
         c.description.toLowerCase().includes(search.toLowerCase()))
   );
