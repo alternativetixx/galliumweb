@@ -179,6 +179,16 @@ const Commands = () => {
               </motion.button>
             );
           })}
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+            onClick={() => setShowOnlyFavs((v) => !v)}
+            whileHover={{ scale: 1.08, y: -2 }} whileTap={{ scale: 0.95 }}
+            className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
+              showOnlyFavs ? "bg-[hsl(var(--neon-orange))] text-background shadow-lg" : "bg-card/50 text-muted-foreground border border-border/30 hover:border-[hsl(var(--neon-orange))]/30"
+            }`}
+          >
+            <Star size={14} className={showOnlyFavs ? "fill-current" : ""} /> Favorites ({favs.size})
+          </motion.button>
         </motion.div>
 
         {/* Commands grid */}
