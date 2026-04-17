@@ -8,16 +8,20 @@ import StatusSubscribeForm from "@/components/StatusSubscribeForm";
 const StatusPage = () => {
   const [botData, setBotData] = useState<any>(null);
   const [records, setRecords] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [incidents, setIncidents] = useState<any[]>([]);
+  const [maintenance, setMaintenance] = useState<any[]>([]);
 
   const load = () => {
     Promise.all([
       supabase.from("bot_instances").select("*").eq("bot_id", "main").maybeSingle(),
       supabase.from("uptime_records").select("*").order("checked_at", { ascending: false }).limit(100),
-    ]).then(([botRes, recordsRes]) => {
+      supabase.from("downtime_incidents").select("*").order("started_at", { ascending: false }).limit(10),
+      supabase.from("maintenance_windows").select("*").gte("ends_at", new Date().toISOString()).order("starts_at").limit(5),
+    ]).then(([botRes, recordsRes, incRes, mRes]) => {
       if (botRes.data) setBotData(botRes.data);
       if (recordsRes.data) setRecords(recordsRes.data);
-      setLoading(false);
+      if (incRes.data) setIncidents(incRes.data);
+      if (mRes.data) setMaintenance(mRes.data);
     });
   };
 
@@ -25,15 +29,19 @@ const StatusPage = () => {
     load();
     const interval = setInterval(load, 15000);
     const channel = supabase
-      .channel("status-page-rt")
+      .channel(`status-page-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "uptime_records" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "downtime_incidents" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "maintenance_windows" }, () => load())
       .subscribe();
     return () => { clearInterval(interval); supabase.removeChannel(channel); };
   }, []);
 
   const onlineCount = records.filter(r => r.status === "online").length;
   const uptimePercent = records.length > 0 ? ((onlineCount / records.length) * 100).toFixed(1) : "0";
+  const responseRecords = records.filter(r => r.response_time_ms);
+  const avgResponse = responseRecords.length > 0 ? Math.round(responseRecords.reduce((a, r) => a + (r.response_time_ms || 0), 0) / responseRecords.length) : 0;
   const lastPing = botData?.last_ping ? new Date(botData.last_ping) : null;
   const timeSincePing = lastPing ? Math.round((Date.now() - lastPing.getTime()) / 60000) : null;
 
