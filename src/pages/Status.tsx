@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Activity, Clock, Server, Users, Bot, CheckCircle, XCircle, AlertTriangle, BarChart3 } from "lucide-react";
+import { Activity, Clock, Bot, CheckCircle, XCircle, BarChart3, AlertTriangle, CalendarClock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
+import StatusSubscribeForm from "@/components/StatusSubscribeForm";
 
 const StatusPage = () => {
   const [botData, setBotData] = useState<any>(null);
