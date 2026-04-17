@@ -4,7 +4,8 @@ import {
   LayoutDashboard, Terminal, Activity, ToggleLeft, Settings, FileText,
   MessageSquare, Megaphone, Clock, Users, Flag, BarChart3, Shield,
   Key, Download, Code, Webhook, Bell, Wrench, LogOut, ChevronLeft, ChevronRight,
-  Globe, Link2, Navigation, Type, Search as SearchIcon, Image, BellRing, Bot
+  Globe, Link2, Navigation, Type, Search as SearchIcon, Image, BellRing, Bot,
+  AlertTriangle, Newspaper, Mail, ShieldCheck, CalendarClock
 } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 
@@ -18,6 +19,8 @@ const sections = [
       { to: "/admin/bot-status", icon: ToggleLeft, label: "Bot Status" },
       { to: "/admin/stats", icon: BarChart3, label: "Server Stats" },
       { to: "/admin/feature-flags", icon: Flag, label: "Feature Flags" },
+      { to: "/admin/incidents", icon: AlertTriangle, label: "Incidents" },
+      { to: "/admin/maintenance-windows", icon: CalendarClock, label: "Maintenance Plan" },
     ],
   },
   {
@@ -29,6 +32,7 @@ const sections = [
       { to: "/admin/changelog", icon: Clock, label: "Changelog" },
       { to: "/admin/team", icon: Users, label: "Team Members" },
       { to: "/admin/logo", icon: Image, label: "Logo" },
+      { to: "/admin/blog", icon: Newspaper, label: "Blog / News" },
     ],
   },
   {
@@ -69,6 +73,13 @@ const sections = [
       { to: "/admin/webhook-notifications", icon: BellRing, label: "Webhook Alerts" },
       { to: "/admin/notifications", icon: Bell, label: "Notifications" },
       { to: "/admin/maintenance", icon: Wrench, label: "Maintenance" },
+      { to: "/admin/subscribers", icon: Mail, label: "Subscribers" },
+    ],
+  },
+  {
+    title: "Preferences",
+    items: [
+      { to: "/admin/confirm-settings", icon: ShieldCheck, label: "Confirmations" },
     ],
   },
   {
