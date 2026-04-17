@@ -100,10 +100,14 @@ const StatusPage = () => {
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-6 text-center">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
               <div>
                 <div className="text-3xl font-black text-primary">{uptimePercent}%</div>
                 <div className="text-xs text-muted-foreground">Uptime</div>
+              </div>
+              <div>
+                <div className="text-3xl font-black text-foreground">{avgResponse}<span className="text-sm">ms</span></div>
+                <div className="text-xs text-muted-foreground">Avg latency</div>
               </div>
               <div>
                 <div className="text-3xl font-black text-foreground">{botData?.guild_count || 0}</div>
@@ -116,6 +120,40 @@ const StatusPage = () => {
             </div>
           </div>
         </motion.div>
+
+        <div className="mb-8"><StatusSubscribeForm /></div>
+
+        {maintenance.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8 border border-[hsl(var(--neon-orange))]/30">
+            <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><CalendarClock className="w-5 h-5 text-[hsl(var(--neon-orange))]" />Scheduled Maintenance</h3>
+            <div className="space-y-2">
+              {maintenance.map((m) => (
+                <div key={m.id} className="rounded-xl bg-card/30 p-3">
+                  <p className="text-sm font-semibold text-foreground">{m.title}</p>
+                  <p className="text-xs text-muted-foreground">{new Date(m.starts_at).toLocaleString()} → {new Date(m.ends_at).toLocaleString()}</p>
+                  {m.description && <p className="text-xs text-foreground/70 mt-1">{m.description}</p>}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {incidents.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8">
+            <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-destructive" />Recent Incidents</h3>
+            <div className="space-y-2">
+              {incidents.map((i) => (
+                <div key={i.id} className="rounded-xl bg-card/30 p-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-foreground">{i.reason || "Downtime"}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(i.started_at).toLocaleString()}{i.ended_at && ` · ${Math.round((i.duration_seconds || 0) / 60)}m`}</p>
+                  </div>
+                  <span className={`text-xs font-bold ${i.resolved ? "text-[hsl(var(--neon-green))]" : "text-destructive"}`}>{i.resolved ? "Resolved" : "Ongoing"}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Uptime bar chart */}
         <motion.div
