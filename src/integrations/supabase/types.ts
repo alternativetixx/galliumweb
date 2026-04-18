@@ -178,6 +178,7 @@ export type Database = {
           member_count: number | null
           status: string
           updated_at: string
+          websocket_latency_ms: number | null
         }
         Insert: {
           api_key: string
@@ -192,6 +193,7 @@ export type Database = {
           member_count?: number | null
           status?: string
           updated_at?: string
+          websocket_latency_ms?: number | null
         }
         Update: {
           api_key?: string
@@ -206,6 +208,7 @@ export type Database = {
           member_count?: number | null
           status?: string
           updated_at?: string
+          websocket_latency_ms?: number | null
         }
         Relationships: []
       }
@@ -307,6 +310,7 @@ export type Database = {
       discord_webhooks: {
         Row: {
           created_at: string
+          event_type: string | null
           id: string
           name: string
           updated_at: string
@@ -314,6 +318,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          event_type?: string | null
           id?: string
           name: string
           updated_at?: string
@@ -321,6 +326,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          event_type?: string | null
           id?: string
           name?: string
           updated_at?: string
@@ -388,6 +394,39 @@ export type Database = {
           resolved?: boolean | null
           severity?: string | null
           source?: string | null
+        }
+        Relationships: []
+      }
+      external_health_checks: {
+        Row: {
+          checked_at: string
+          endpoint_url: string
+          error_message: string | null
+          id: string
+          response_body: Json | null
+          response_time_ms: number | null
+          status: string
+          status_code: number | null
+        }
+        Insert: {
+          checked_at?: string
+          endpoint_url: string
+          error_message?: string | null
+          id?: string
+          response_body?: Json | null
+          response_time_ms?: number | null
+          status?: string
+          status_code?: number | null
+        }
+        Update: {
+          checked_at?: string
+          endpoint_url?: string
+          error_message?: string | null
+          id?: string
+          response_body?: Json | null
+          response_time_ms?: number | null
+          status?: string
+          status_code?: number | null
         }
         Relationships: []
       }
