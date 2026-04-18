@@ -65,6 +65,7 @@ import AdminMaintenanceWindows from "./pages/admin/AdminMaintenanceWindows";
 import AdminBlog from "./pages/admin/AdminBlog";
 import AdminSubscribers from "./pages/admin/AdminSubscribers";
 import AdminConfirmSettings from "./pages/admin/AdminConfirmSettings";
+import AdminExternalHealth from "./pages/admin/AdminExternalHealth";
 
 const queryClient = new QueryClient();
 
@@ -134,6 +135,7 @@ const AppLayout = () => {
         <Route path="/admin/blog" element={<AdminBlog />} />
         <Route path="/admin/subscribers" element={<AdminSubscribers />} />
         <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
+        <Route path="/admin/external-health" element={<AdminExternalHealth />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>
