@@ -40,30 +40,29 @@ const Index = () => {
   }, [handleMouseMove]);
 
   useEffect(() => {
-    supabase.from("site_settings").select("value").eq("key", "hero_content").maybeSingle().then(({ data }) => {
-      if (data?.value && typeof data.value === "object") setHeroContent(prev => ({ ...prev, ...data.value as any }));
-    });
-    supabase.from("commands").select("id", { count: "exact", head: true }).eq("enabled", true).then(({ count }) => {
-      if (count) setCommandCount(count);
-    });
-    supabase.from("bot_instances").select("*").eq("bot_id", "main").maybeSingle().then(({ data }) => {
-      if (data) setBotData(data);
-    });
+    const fetchAll = () => {
+      supabase.from("site_settings").select("value").eq("key", "hero_content").maybeSingle().then(({ data }) => {
+        if (data?.value && typeof data.value === "object") setHeroContent(prev => ({ ...prev, ...data.value as any }));
+      });
+      supabase.from("commands").select("id", { count: "exact", head: true }).eq("enabled", true).then(({ count }) => {
+        if (count !== null) setCommandCount(count || 0);
+      });
+      supabase.from("bot_instances").select("*").eq("bot_id", "main").maybeSingle().then(({ data }) => {
+        if (data) setBotData(data);
+      });
+    };
+    fetchAll();
+    // refresh every 1 second per user request
+    const interval = setInterval(fetchAll, 1000);
 
     const channel = supabase
-      .channel("index-rt")
-      .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, (p) => {
-        const row = p.new as any;
-        if (row?.key === "hero_content" && row.value) setHeroContent(prev => ({ ...prev, ...row.value }));
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, () => {
-        supabase.from("bot_instances").select("*").eq("bot_id", "main").maybeSingle().then(({ data }) => {
-          if (data) setBotData(data);
-        });
-      })
+      .channel(`index-rt-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, fetchAll)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, fetchAll)
+      .on("postgres_changes", { event: "*", schema: "public", table: "commands" }, fetchAll)
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => { clearInterval(interval); supabase.removeChannel(channel); };
   }, []);
 
   return (

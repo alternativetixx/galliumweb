@@ -52,6 +52,7 @@ const sections = [
       { to: "/admin/page-views", icon: BarChart3, label: "Page Views" },
       { to: "/admin/uptime-history", icon: Activity, label: "Uptime History" },
       { to: "/admin/api-health", icon: Bot, label: "API Health" },
+      { to: "/admin/external-health", icon: Globe, label: "External Health" },
       { to: "/admin/error-log", icon: FileText, label: "Error Log" },
       { to: "/admin/visitors", icon: Users, label: "Visitors" },
     ],
