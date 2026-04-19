@@ -32,7 +32,7 @@ const StatusShareButtons = ({ status }: { status: string }) => {
         <Share2 size={14} />
       </button>
       <button onClick={tweet} className="p-2 rounded-lg glass hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Tweet">
-        <Twitter size={14} />
+        <Send size={14} />
       </button>
       <button onClick={copy} className="p-2 rounded-lg glass hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Copy link">
         {copied ? <Check size={14} className="text-neon-green" /> : <Copy size={14} />}
