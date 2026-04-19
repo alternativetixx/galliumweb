@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MessageCircle, Heart, Code, Twitter, Youtube } from "lucide-react";
+import { MessageCircle, Heart, Code, Twitter as TwitterIcon, Youtube as YoutubeIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
