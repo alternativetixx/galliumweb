@@ -1,4 +1,5 @@
-import { Share2, Twitter, Copy, Check } from "lucide-react";
+import { Share2, Twitter as TwitterIcon, Copy, Check } from "lucide-react";
+const Twitter = TwitterIcon as any;
 import { useState } from "react";
 import { toast } from "sonner";
 
