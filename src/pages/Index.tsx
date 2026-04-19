@@ -4,6 +4,7 @@ import { Bot, Shield, Zap, Music, Users, BarChart3, ArrowRight, Coins, Wrench, S
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
+import AnimatedCounter from "@/components/AnimatedCounter";
 
 const features = [
   { icon: Shield, title: "Moderation", desc: "Auto-mod, bans, kicks, warns, anti-nuke and more to keep your server safe.", color: "from-red-500/20 to-orange-500/20", borderColor: "hover:border-red-500/40" },
@@ -201,11 +202,11 @@ const Index = () => {
           {/* Stats cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-20 max-w-3xl mx-auto">
             {[
-              { label: "Servers", value: botData?.guild_count ? `${botData.guild_count}+` : "1,000+", icon: Server },
-              { label: "Commands", value: commandCount > 0 ? `${commandCount}+` : "150+", icon: Terminal },
+              { label: "Servers", numeric: botData?.guild_count || 0, fallback: "1,000+", icon: Server, suffix: "+" },
+              { label: "Commands", numeric: commandCount, fallback: "150+", icon: Terminal, suffix: "+" },
               { label: "Uptime", value: "99.9%", icon: BarChart3 },
               { label: "Bot Status", value: "", icon: Sparkles, isStatus: true },
-            ].map((stat, i) => (
+            ].map((stat: any, i) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 40, rotateX: -15 }}
@@ -227,6 +228,12 @@ const Index = () => {
                 <div className="relative z-10">
                   {stat.isStatus ? (
                     <div className="flex justify-center"><BotStatusBadge size="md" /></div>
+                  ) : stat.numeric !== undefined ? (
+                    stat.numeric > 0 ? (
+                      <AnimatedCounter value={stat.numeric} suffix={stat.suffix || ""} className="text-2xl font-black text-foreground" />
+                    ) : (
+                      <div className="text-2xl font-black text-foreground">{stat.fallback}</div>
+                    )
                   ) : (
                     <div className="text-2xl font-black text-foreground">{stat.value}</div>
                   )}

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import AdminSidebar from "./AdminSidebar";
+import AdminCommandPalette from "./AdminCommandPalette";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
@@ -16,6 +17,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="min-h-screen flex">
       <AdminSidebar />
+      <AdminCommandPalette />
       <main className="flex-1 ml-60 p-6 overflow-auto">
         {children}
       </main>

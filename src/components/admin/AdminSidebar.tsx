@@ -90,6 +90,7 @@ const sections = [
       { to: "/admin/export", icon: Download, label: "Data Export" },
       { to: "/admin/backup", icon: Download, label: "Backup/Restore" },
       { to: "/admin/custom-css", icon: Code, label: "Custom CSS" },
+      { to: "/admin/cron-jobs", icon: Clock, label: "Cron Jobs" },
     ],
   },
 ];
