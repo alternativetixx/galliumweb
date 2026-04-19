@@ -4,11 +4,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
+import SoundToggle from "@/components/SoundToggle";
 
 const defaultLinks = [
   { to: "/", label: "Home" },
   { to: "/commands", label: "Commands" },
   { to: "/docs", label: "Docs" },
+  { to: "/blog", label: "Blog" },
   { to: "/status", label: "Status" },
   { to: "/about", label: "About" },
   { to: "/support", label: "Support" },
@@ -87,6 +89,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
+          <SoundToggle />
           <BotStatusBadge size="sm" />
           <motion.a
             href="https://discord.gg/gallium"

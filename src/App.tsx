@@ -10,6 +10,8 @@ import AnnouncementBanner from "./components/AnnouncementBanner";
 import MaintenanceGate from "./components/MaintenanceGate";
 import CustomCssInjector from "./components/CustomCssInjector";
 import ParticleField from "./components/ParticleField";
+import ScrollToTop from "./components/ScrollToTop";
+import PageTransition from "./components/PageTransition";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -81,6 +83,8 @@ const AppLayout = () => {
       {!isAdmin && <ParticleField />}
       {!isAdmin && <Navbar />}
       {!isAdmin && <AnnouncementBanner />}
+      {!isAdmin && <ScrollToTop />}
+      <PageTransition>
       <Routes>
         {/* Public */}
         <Route path="/" element={<Index />} />
@@ -141,6 +145,7 @@ const AppLayout = () => {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </PageTransition>
       {!isAdmin && <Footer />}
     </>
   );
