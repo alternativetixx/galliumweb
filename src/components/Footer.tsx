@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MessageCircle, Heart, Code, Twitter as TwitterIcon, Youtube as YoutubeIcon } from "lucide-react";
+import { MessageCircle, Heart, Code, Send, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,8 +22,8 @@ const Footer = () => {
   const socials = [
     { url: social.discord || "https://discord.gg/gallium", Icon: MessageCircle, label: "Discord" },
     { url: social.github || "https://github.com/alternativetixx", Icon: Code, label: "GitHub" },
-    ...(social.twitter ? [{ url: social.twitter, Icon: Twitter, label: "Twitter" }] : []),
-    ...(social.youtube ? [{ url: social.youtube, Icon: Youtube, label: "YouTube" }] : []),
+    ...(social.twitter ? [{ url: social.twitter, Icon: Send, label: "Twitter" }] : []),
+    ...(social.youtube ? [{ url: social.youtube, Icon: Video, label: "YouTube" }] : []),
   ];
 
   return (
