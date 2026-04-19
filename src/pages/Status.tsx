@@ -5,6 +5,8 @@ import { Activity, Clock, Bot, CheckCircle, XCircle, BarChart3, AlertTriangle, C
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
 import StatusSubscribeForm from "@/components/StatusSubscribeForm";
+import StatusShareButtons from "@/components/StatusShareButtons";
+import SlaBreakdown from "@/components/SlaBreakdown";
 import { Button } from "@/components/ui/button";
 
 const StatusPage = () => {
@@ -78,14 +80,17 @@ const StatusPage = () => {
           </h1>
           <p className="text-muted-foreground text-lg">Real-time monitoring of Gallium Bot</p>
 
-          <div className="flex justify-center gap-2 mt-4">
+          <div className="flex flex-wrap justify-center items-center gap-3 mt-4">
             {fullView ? (
               <Button size="sm" variant="outline" onClick={() => navigate("/status")}><ChevronLeft size={14} /> Back to summary</Button>
             ) : (
               <Button size="sm" variant="outline" onClick={() => navigate("/status?view=full")}><History size={14} /> Full uptime history</Button>
             )}
+            <StatusShareButtons status={botData?.status || "unknown"} />
           </div>
         </motion.div>
+
+        <div className="mb-8"><SlaBreakdown /></div>
 
         {/* Main status card */}
         <motion.div

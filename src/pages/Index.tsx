@@ -4,6 +4,7 @@ import { Bot, Shield, Zap, Music, Users, BarChart3, ArrowRight, Coins, Wrench, S
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
+import AnimatedCounter from "@/components/AnimatedCounter";
 
 const features = [
   { icon: Shield, title: "Moderation", desc: "Auto-mod, bans, kicks, warns, anti-nuke and more to keep your server safe.", color: "from-red-500/20 to-orange-500/20", borderColor: "hover:border-red-500/40" },
