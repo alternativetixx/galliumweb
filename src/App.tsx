@@ -12,6 +12,7 @@ import CustomCssInjector from "./components/CustomCssInjector";
 import ParticleField from "./components/ParticleField";
 import ScrollToTop from "./components/ScrollToTop";
 import PageTransition from "./components/PageTransition";
+import PageSeo from "./components/PageSeo";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -72,6 +73,25 @@ import AdminCronJobs from "./pages/admin/AdminCronJobs";
 
 const queryClient = new QueryClient();
 
+const routeSeoMap: Record<string, { pageKey: string; title: string; description: string; path: string }> = {
+  "/": { pageKey: "home", title: "Gallium - The All-in-One Discord Bot", description: "Gallium is a powerful Discord bot with moderation, utility, economy, and fun commands.", path: "/" },
+  "/commands": { pageKey: "commands", title: "Commands | Gallium", description: "Browse Gallium commands and features.", path: "/commands" },
+  "/docs": { pageKey: "docs", title: "Docs | Gallium", description: "Documentation and FAQs for Gallium.", path: "/docs" },
+  "/about": { pageKey: "about", title: "About | Gallium", description: "Learn more about Gallium.", path: "/about" },
+  "/support": { pageKey: "support", title: "Support | Gallium", description: "Get help and support for Gallium.", path: "/support" },
+  "/privacy": { pageKey: "privacy", title: "Privacy Policy | Gallium", description: "Read the Gallium privacy policy.", path: "/privacy" },
+  "/terms": { pageKey: "terms", title: "Terms of Service | Gallium", description: "Read the Gallium terms of service.", path: "/terms" },
+  "/status": { pageKey: "status", title: "Status | Gallium", description: "Live status, uptime, and incidents for Gallium.", path: "/status" },
+  "/blog": { pageKey: "blog", title: "Blog | Gallium", description: "Latest Gallium updates and announcements.", path: "/blog" },
+};
+
+const RouteSeo = () => {
+  const location = useLocation();
+  if (location.pathname.startsWith("/admin")) return null;
+  const config = routeSeoMap[location.pathname] || { pageKey: "notfound", title: "Gallium", description: "Gallium website", path: location.pathname };
+  return <PageSeo {...config} />;
+};
+
 const AppLayout = () => {
   const location = useLocation();
   usePageView();
@@ -79,72 +99,69 @@ const AppLayout = () => {
 
   return (
     <>
+      <RouteSeo />
       <CustomCssInjector />
       {!isAdmin && <ParticleField />}
       {!isAdmin && <Navbar />}
       {!isAdmin && <AnnouncementBanner />}
       {!isAdmin && <ScrollToTop />}
       <PageTransition>
-      <Routes>
-        {/* Public */}
-        <Route path="/" element={<Index />} />
-        <Route path="/commands" element={<Commands />} />
-        <Route path="/docs" element={<Docs />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/support" element={<Support />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/status" element={<StatusPage />} />
-        <Route path="/blog" element={<Blog />} />
-
-        {/* Admin */}
-        <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/commands" element={<AdminCommands />} />
-        <Route path="/admin/uptime" element={<AdminUptime />} />
-        <Route path="/admin/bot-status" element={<AdminBotStatus />} />
-        <Route path="/admin/stats" element={<AdminStats />} />
-        <Route path="/admin/feature-flags" element={<AdminFeatureFlags />} />
-        <Route path="/admin/hero" element={<AdminHero />} />
-        <Route path="/admin/faq" element={<AdminFaq />} />
-        <Route path="/admin/announcement" element={<AdminAnnouncement />} />
-        <Route path="/admin/changelog" element={<AdminChangelog />} />
-        <Route path="/admin/team" element={<AdminTeam />} />
-        <Route path="/admin/theme" element={<AdminTheme />} />
-        <Route path="/admin/seo" element={<AdminSeo />} />
-        <Route path="/admin/social-links" element={<AdminSocialLinks />} />
-        <Route path="/admin/footer" element={<AdminFooter />} />
-        <Route path="/admin/nav-links" element={<AdminNavLinks />} />
-        <Route path="/admin/privacy-links" element={<AdminPrivacyLinks />} />
-        <Route path="/admin/page-views" element={<AdminPageViews />} />
-        <Route path="/admin/uptime-history" element={<AdminUptimeHistory />} />
-        <Route path="/admin/api-health" element={<AdminApiHealth />} />
-        <Route path="/admin/error-log" element={<AdminErrorLog />} />
-        <Route path="/admin/visitors" element={<AdminVisitors />} />
-        <Route path="/admin/activity-log" element={<AdminActivityLog />} />
-        <Route path="/admin/sessions" element={<AdminSessions />} />
-        <Route path="/admin/2fa" element={<Admin2fa />} />
-        <Route path="/admin/password" element={<AdminPassword />} />
-        <Route path="/admin/login-history" element={<AdminLoginHistory />} />
-        <Route path="/admin/discord-webhook" element={<AdminDiscordWebhook />} />
-        <Route path="/admin/notifications" element={<AdminNotifications />} />
-        <Route path="/admin/maintenance" element={<AdminMaintenance />} />
-        <Route path="/admin/api-keys" element={<AdminApiKeys />} />
-        <Route path="/admin/export" element={<AdminExport />} />
-        <Route path="/admin/backup" element={<AdminBackup />} />
-        <Route path="/admin/custom-css" element={<AdminCustomCss />} />
-        <Route path="/admin/logo" element={<AdminLogo />} />
-        <Route path="/admin/webhook-notifications" element={<AdminWebhookNotifications />} />
-        <Route path="/admin/incidents" element={<AdminIncidents />} />
-        <Route path="/admin/maintenance-windows" element={<AdminMaintenanceWindows />} />
-        <Route path="/admin/blog" element={<AdminBlog />} />
-        <Route path="/admin/subscribers" element={<AdminSubscribers />} />
-        <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
-        <Route path="/admin/external-health" element={<AdminExternalHealth />} />
-        <Route path="/admin/cron-jobs" element={<AdminCronJobs />} />
-
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/commands" element={<Commands />} />
+          <Route path="/docs" element={<Docs />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/status" element={<StatusPage />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/commands" element={<AdminCommands />} />
+          <Route path="/admin/uptime" element={<AdminUptime />} />
+          <Route path="/admin/bot-status" element={<AdminBotStatus />} />
+          <Route path="/admin/stats" element={<AdminStats />} />
+          <Route path="/admin/feature-flags" element={<AdminFeatureFlags />} />
+          <Route path="/admin/hero" element={<AdminHero />} />
+          <Route path="/admin/faq" element={<AdminFaq />} />
+          <Route path="/admin/announcement" element={<AdminAnnouncement />} />
+          <Route path="/admin/changelog" element={<AdminChangelog />} />
+          <Route path="/admin/team" element={<AdminTeam />} />
+          <Route path="/admin/theme" element={<AdminTheme />} />
+          <Route path="/admin/seo" element={<AdminSeo />} />
+          <Route path="/admin/social-links" element={<AdminSocialLinks />} />
+          <Route path="/admin/footer" element={<AdminFooter />} />
+          <Route path="/admin/nav-links" element={<AdminNavLinks />} />
+          <Route path="/admin/privacy-links" element={<AdminPrivacyLinks />} />
+          <Route path="/admin/page-views" element={<AdminPageViews />} />
+          <Route path="/admin/uptime-history" element={<AdminUptimeHistory />} />
+          <Route path="/admin/api-health" element={<AdminApiHealth />} />
+          <Route path="/admin/error-log" element={<AdminErrorLog />} />
+          <Route path="/admin/visitors" element={<AdminVisitors />} />
+          <Route path="/admin/activity-log" element={<AdminActivityLog />} />
+          <Route path="/admin/sessions" element={<AdminSessions />} />
+          <Route path="/admin/2fa" element={<Admin2fa />} />
+          <Route path="/admin/password" element={<AdminPassword />} />
+          <Route path="/admin/login-history" element={<AdminLoginHistory />} />
+          <Route path="/admin/discord-webhook" element={<AdminDiscordWebhook />} />
+          <Route path="/admin/notifications" element={<AdminNotifications />} />
+          <Route path="/admin/maintenance" element={<AdminMaintenance />} />
+          <Route path="/admin/api-keys" element={<AdminApiKeys />} />
+          <Route path="/admin/export" element={<AdminExport />} />
+          <Route path="/admin/backup" element={<AdminBackup />} />
+          <Route path="/admin/custom-css" element={<AdminCustomCss />} />
+          <Route path="/admin/logo" element={<AdminLogo />} />
+          <Route path="/admin/webhook-notifications" element={<AdminWebhookNotifications />} />
+          <Route path="/admin/incidents" element={<AdminIncidents />} />
+          <Route path="/admin/maintenance-windows" element={<AdminMaintenanceWindows />} />
+          <Route path="/admin/blog" element={<AdminBlog />} />
+          <Route path="/admin/subscribers" element={<AdminSubscribers />} />
+          <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
+          <Route path="/admin/external-health" element={<AdminExternalHealth />} />
+          <Route path="/admin/cron-jobs" element={<AdminCronJobs />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </PageTransition>
       {!isAdmin && <Footer />}
     </>
