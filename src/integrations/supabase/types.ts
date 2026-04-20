@@ -337,6 +337,7 @@ export type Database = {
       downtime_incidents: {
         Row: {
           bot_id: string
+          case_id: string | null
           created_at: string
           duration_seconds: number | null
           ended_at: string | null
@@ -347,6 +348,7 @@ export type Database = {
         }
         Insert: {
           bot_id?: string
+          case_id?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
@@ -357,6 +359,7 @@ export type Database = {
         }
         Update: {
           bot_id?: string
+          case_id?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
@@ -365,7 +368,15 @@ export type Database = {
           resolved?: boolean
           started_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "downtime_incidents_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "event_cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       error_logs: {
         Row: {
@@ -397,8 +408,66 @@ export type Database = {
         }
         Relationships: []
       }
+      event_cases: {
+        Row: {
+          case_code: string
+          created_at: string
+          id: string
+          internal_notes: string | null
+          public_details: string | null
+          source_record_id: string | null
+          source_type: string
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+          webhook_description: string | null
+          webhook_payload: Json
+          webhook_sent: boolean
+          webhook_sent_at: string | null
+          webhook_title: string | null
+        }
+        Insert: {
+          case_code: string
+          created_at?: string
+          id?: string
+          internal_notes?: string | null
+          public_details?: string | null
+          source_record_id?: string | null
+          source_type: string
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+          webhook_description?: string | null
+          webhook_payload?: Json
+          webhook_sent?: boolean
+          webhook_sent_at?: string | null
+          webhook_title?: string | null
+        }
+        Update: {
+          case_code?: string
+          created_at?: string
+          id?: string
+          internal_notes?: string | null
+          public_details?: string | null
+          source_record_id?: string | null
+          source_type?: string
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          webhook_description?: string | null
+          webhook_payload?: Json
+          webhook_sent?: boolean
+          webhook_sent_at?: string | null
+          webhook_title?: string | null
+        }
+        Relationships: []
+      }
       external_health_checks: {
         Row: {
+          case_id: string | null
           checked_at: string
           endpoint_url: string
           error_message: string | null
@@ -409,6 +478,7 @@ export type Database = {
           status_code: number | null
         }
         Insert: {
+          case_id?: string | null
           checked_at?: string
           endpoint_url: string
           error_message?: string | null
@@ -419,6 +489,7 @@ export type Database = {
           status_code?: number | null
         }
         Update: {
+          case_id?: string | null
           checked_at?: string
           endpoint_url?: string
           error_message?: string | null
@@ -428,7 +499,15 @@ export type Database = {
           status?: string
           status_code?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "external_health_checks_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "event_cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       faq_entries: {
         Row: {
@@ -649,6 +728,7 @@ export type Database = {
       uptime_records: {
         Row: {
           api_endpoint: string | null
+          case_id: string | null
           checked_at: string
           created_at: string
           id: string
@@ -657,6 +737,7 @@ export type Database = {
         }
         Insert: {
           api_endpoint?: string | null
+          case_id?: string | null
           checked_at?: string
           created_at?: string
           id?: string
@@ -665,13 +746,22 @@ export type Database = {
         }
         Update: {
           api_endpoint?: string | null
+          case_id?: string | null
           checked_at?: string
           created_at?: string
           id?: string
           response_time_ms?: number | null
           status?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "uptime_records_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "event_cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
