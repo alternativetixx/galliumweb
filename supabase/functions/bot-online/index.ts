@@ -1,32 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { sendWebhooks, makeCaseCode } from "../_shared/webhooks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
-
-async function sendWebhooks(supabase: any, eventType: string, embed: any) {
-  const { data: urlSetting } = await supabase
-    .from("site_settings").select("value").eq("key", "webhook_notification_urls").maybeSingle();
-  const { data: enabledSetting } = await supabase
-    .from("site_settings").select("value").eq("key", "webhook_notifications").maybeSingle();
-  const urlsObj = (urlSetting?.value && typeof urlSetting.value === "object") ? urlSetting.value as any : {};
-  const enabledObj = (enabledSetting?.value && typeof enabledSetting.value === "object") ? enabledSetting.value as any : {};
-  if (enabledObj[eventType] === false) return;
-
-  const urls: string[] = [];
-  if (urlsObj[eventType]) urls.push(urlsObj[eventType]);
-  const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
-  for (const wh of webhooks || []) {
-    if (wh.event_type === eventType || wh.event_type === "general") urls.push(wh.webhook_url);
-  }
-  for (const url of [...new Set(urls)]) {
-    try {
-      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [embed] }) });
-    } catch { /* */ }
-  }
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -65,6 +44,7 @@ Deno.serve(async (req) => {
       const { data: openIncident } = await supabase
         .from("downtime_incidents").select("*").eq("bot_id", bot.bot_id).is("ended_at", null)
         .order("started_at", { ascending: false }).limit(1).maybeSingle();
+      let caseId = openIncident?.case_id || null;
       if (openIncident) {
         const duration = Math.round((Date.now() - new Date(openIncident.started_at).getTime()) / 1000);
         await supabase.from("downtime_incidents").update({
@@ -72,17 +52,33 @@ Deno.serve(async (req) => {
         }).eq("id", openIncident.id);
       }
 
+      const caseCode = makeCaseCode("UP");
+      const recovery = await supabase.from("event_cases").insert({
+        case_code: caseCode,
+        source_type: "bot_recovered",
+        title: `${bot.bot_name || "Gallium"} recovered`,
+        summary: "Heartbeat received again after outage.",
+        webhook_title: "🟢 Bot Online",
+        webhook_description: `**${bot.bot_name || "Gallium"}** is back online!`,
+        status: "resolved",
+      }).select("*").single();
+
       await sendWebhooks(supabase, "bot_status_change", {
-        title: "🟢 Bot Online",
-        description: `**${bot.bot_name || "Gallium"}** is back online!`,
+        title: recovery.data?.webhook_title || "🟢 Bot Online",
+        description: recovery.data?.webhook_description || `**${bot.bot_name || "Gallium"}** is back online!`,
         color: 0x00ff88,
-        fields: bodyData.websocket_latency_ms ? [{ name: "Latency", value: `${bodyData.websocket_latency_ms}ms`, inline: true }] : undefined,
+        fields: [
+          ...(bodyData.websocket_latency_ms ? [{ name: "Latency", value: `${bodyData.websocket_latency_ms}ms`, inline: true }] : []),
+          { name: "Case ID", value: caseCode, inline: true },
+          ...(caseId ? [{ name: "Related incident", value: String(caseId), inline: true }] : []),
+        ],
         timestamp: new Date().toISOString(),
       });
+      await supabase.from("event_cases").update({ webhook_sent: true, webhook_sent_at: new Date().toISOString() }).eq("id", recovery.data?.id);
 
       try {
         await supabase.functions.invoke("notify-status-change", {
-          body: { event: "online", bot_name: bot.bot_name || "Gallium" },
+          body: { event: "online", bot_name: bot.bot_name || "Gallium", case_code: caseCode },
         });
       } catch { /* */ }
     }

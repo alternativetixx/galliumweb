@@ -1,31 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { sendWebhooks, makeCaseCode } from "../_shared/webhooks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-async function sendWebhooks(supabase: any, eventType: string, embed: any) {
-  const { data: urlSetting } = await supabase
-    .from("site_settings").select("value").eq("key", "webhook_notification_urls").maybeSingle();
-  const { data: enabledSetting } = await supabase
-    .from("site_settings").select("value").eq("key", "webhook_notifications").maybeSingle();
-  const urlsObj = (urlSetting?.value && typeof urlSetting.value === "object") ? urlSetting.value as any : {};
-  const enabledObj = (enabledSetting?.value && typeof enabledSetting.value === "object") ? enabledSetting.value as any : {};
-  if (enabledObj[eventType] === false) return;
-
-  const urls: string[] = [];
-  if (urlsObj[eventType]) urls.push(urlsObj[eventType]);
-  const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
-  for (const wh of webhooks || []) {
-    if (wh.event_type === eventType || wh.event_type === "general") urls.push(wh.webhook_url);
-  }
-  for (const url of [...new Set(urls)]) {
-    try {
-      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [embed] }) });
-    } catch { /* */ }
-  }
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -45,22 +24,35 @@ Deno.serve(async (req) => {
     try { body = await req.json(); } catch { /* */ }
     const reason = body.reason || "Bot reported shutdown";
 
+    const caseCode = makeCaseCode("INC");
+    const caseRow = await supabase.from("event_cases").insert({
+      case_code: caseCode,
+      source_type: "bot_offline",
+      title: `${bot.bot_name || "Gallium"} reported offline`,
+      summary: reason,
+      webhook_title: "🔴 Bot Offline",
+      webhook_description: `**${bot.bot_name || "Gallium"}** went offline.\n\nReason: ${reason}`,
+      status: "open",
+    }).select("*").single();
+
     await supabase.from("bot_instances").update({ status: "offline" }).eq("id", bot.id);
-    await supabase.from("uptime_records").insert({ status: "offline", response_time_ms: 0, api_endpoint: "bot-offline" });
-    await supabase.from("downtime_incidents").insert({ bot_id: bot.bot_id, started_at: new Date().toISOString(), reason });
+    await supabase.from("uptime_records").insert({ status: "offline", response_time_ms: 0, api_endpoint: "bot-offline", case_id: caseRow.data?.id });
+    await supabase.from("downtime_incidents").insert({ bot_id: bot.bot_id, started_at: new Date().toISOString(), reason, case_id: caseRow.data?.id });
 
     await sendWebhooks(supabase, "bot_status_change", {
-      title: "🔴 Bot Offline",
-      description: `**${bot.bot_name || "Gallium"}** went offline.\n\nReason: ${reason}`,
+      title: caseRow.data?.webhook_title || "🔴 Bot Offline",
+      description: caseRow.data?.webhook_description || `**${bot.bot_name || "Gallium"}** went offline.\n\nReason: ${reason}`,
       color: 0xff3366,
+      fields: [{ name: "Case ID", value: caseCode, inline: true }],
       timestamp: new Date().toISOString(),
     });
+    await supabase.from("event_cases").update({ webhook_sent: true, webhook_sent_at: new Date().toISOString() }).eq("id", caseRow.data?.id);
 
     try {
-      await supabase.functions.invoke("notify-status-change", { body: { event: "offline", bot_name: bot.bot_name || "Gallium" } });
+      await supabase.functions.invoke("notify-status-change", { body: { event: "offline", bot_name: bot.bot_name || "Gallium", case_code: caseCode } });
     } catch { /* */ }
 
-    return new Response(JSON.stringify({ status: "ok" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ status: "ok", case_code: caseCode }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: String(err) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
