@@ -1,54 +1,31 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { getEffectiveBotStatus } from "@/lib/status";
 
 const BotStatusBadge = ({ size = "md" }: { size?: "sm" | "md" | "lg" }) => {
   const [status, setStatus] = useState<"online" | "offline" | "maintenance">("offline");
-  const [lastPing, setLastPing] = useState<string | null>(null);
 
-  const checkStatus = () => {
-    supabase
-      .from("bot_instances")
-      .select("*")
-      .eq("bot_id", "main")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!data) return;
-        const pingTime = new Date(data.last_ping || 0).getTime();
-        const now = Date.now();
-        const diffMin = (now - pingTime) / 60000;
+  const checkStatus = async () => {
+    const [{ data: bot }, { data: settingsData }] = await Promise.all([
+      supabase.from("bot_instances").select("status, last_ping").eq("bot_id", "main").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "bot_status").maybeSingle(),
+    ]);
 
-        // Check manual override
-        supabase
-          .from("site_settings")
-          .select("value")
-          .eq("key", "bot_status")
-          .maybeSingle()
-          .then(({ data: settingsData }) => {
-            const manualStatus = settingsData?.value && typeof settingsData.value === "object" && "status" in settingsData.value
-              ? (settingsData.value as any).status
-              : null;
+    const manualStatus = settingsData?.value && typeof settingsData.value === "object" && "status" in settingsData.value
+      ? (settingsData.value as any).status
+      : null;
 
-            if (manualStatus === "maintenance") {
-              setStatus("maintenance");
-            } else if (diffMin > 10) {
-              setStatus("offline");
-            } else {
-              setStatus("online");
-            }
-            setLastPing(data.last_ping);
-          });
-      });
+    setStatus(getEffectiveBotStatus(bot, manualStatus));
   };
 
   useEffect(() => {
     checkStatus();
-    const interval = setInterval(checkStatus, 10000); // check every 10s
-
+    const interval = setInterval(checkStatus, 5000);
     const channel = supabase
       .channel(`bot-status-badge-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, () => checkStatus())
-      .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, () => checkStatus())
+      .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, checkStatus)
+      .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, checkStatus)
       .subscribe();
 
     return () => {
@@ -64,20 +41,10 @@ const BotStatusBadge = ({ size = "md" }: { size?: "sm" | "md" | "lg" }) => {
   };
 
   const labels = { online: "Online", offline: "Offline", maintenance: "Maintenance" };
-
-  const sizeClasses = {
-    sm: "w-2 h-2",
-    md: "w-3 h-3",
-    lg: "w-4 h-4",
-  };
+  const sizeClasses = { sm: "w-2 h-2", md: "w-3 h-3", lg: "w-4 h-4" };
 
   return (
-    <motion.div
-      className="flex items-center gap-2"
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 300 }}
-    >
+    <motion.div className="flex items-center gap-2" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 300 }}>
       <motion.div
         className={`${sizeClasses[size]} rounded-full ${colors[status]}`}
         animate={{
