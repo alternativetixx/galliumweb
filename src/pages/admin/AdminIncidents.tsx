@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useGuardedAction } from "@/hooks/useConfirmSetting";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 const fmtDur = (s: number | null) => {
@@ -75,6 +75,16 @@ const AdminIncidents = () => {
     load();
   };
 
+  const saveAndResend = async (item: any) => {
+    if (!item.case) return;
+    await saveCase(item);
+    try {
+      const { data, error } = await supabase.functions.invoke("resend-webhook", { body: { case_id: item.case.id } });
+      if (error) throw error;
+      toast.success(`Webhook resent (${data?.sent || 0}/${data?.total || 0})`);
+    } catch (e: any) { toast.error(e.message || "Resend failed"); }
+  };
+
   const resolve = (i: any) => guard("save", async () => {
     const dur = Math.round((Date.now() - new Date(i.started_at).getTime()) / 1000);
     await supabase.from("downtime_incidents").update({ ended_at: new Date().toISOString(), duration_seconds: dur, resolved: true } as any).eq("id", i.id);
@@ -123,6 +133,7 @@ const AdminIncidents = () => {
                 <div className="flex gap-2">
                   {!i.resolved && <Button size="sm" variant="outline" onClick={() => resolve(i)}>Resolve</Button>}
                   <Button size="sm" variant="outline" onClick={() => saveCase(i)}><Save size={14} /></Button>
+                  {i.case && <Button size="sm" variant="outline" onClick={() => saveAndResend(i)} title="Save & resend Discord webhook"><Send size={14} /></Button>}
                   <Button size="sm" variant="ghost" onClick={() => remove(i)}><Trash2 size={14} /></Button>
                 </div>
               </div>

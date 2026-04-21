@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    await sendWebhooks(supabase, "bot_status_change", {
+    await sendWebhooks(supabase, "error_logged", {
       title: caseRow.data?.webhook_title || "🔴 Bot Offline (no heartbeat)",
       description: caseRow.data?.webhook_description || `**${bot.bot_name || "Gallium"}** has not pinged in over 5m30s.`,
       color: 0xff3366,

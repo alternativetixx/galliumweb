@@ -214,6 +214,7 @@ export type Database = {
       }
       changelog_entries: {
         Row: {
+          case_id: string | null
           created_at: string
           description: string
           id: string
@@ -223,6 +224,7 @@ export type Database = {
           version: string
         }
         Insert: {
+          case_id?: string | null
           created_at?: string
           description?: string
           id?: string
@@ -232,6 +234,7 @@ export type Database = {
           version: string
         }
         Update: {
+          case_id?: string | null
           created_at?: string
           description?: string
           id?: string
@@ -240,7 +243,15 @@ export type Database = {
           updated_at?: string
           version?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "changelog_entries_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "event_cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       command_favorites: {
         Row: {
@@ -380,6 +391,7 @@ export type Database = {
       }
       error_logs: {
         Row: {
+          case_id: string | null
           created_at: string
           error_message: string
           error_stack: string | null
@@ -389,6 +401,7 @@ export type Database = {
           source: string | null
         }
         Insert: {
+          case_id?: string | null
           created_at?: string
           error_message: string
           error_stack?: string | null
@@ -398,6 +411,7 @@ export type Database = {
           source?: string | null
         }
         Update: {
+          case_id?: string | null
           created_at?: string
           error_message?: string
           error_stack?: string | null
@@ -406,7 +420,15 @@ export type Database = {
           severity?: string | null
           source?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "error_logs_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "event_cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       event_cases: {
         Row: {
@@ -644,6 +666,42 @@ export type Database = {
           page_path?: string
           view_count?: number
           view_date?: string
+        }
+        Relationships: []
+      }
+      report_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          hour_local: number
+          id: string
+          key: string
+          last_run_at: string | null
+          minute_local: number
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          hour_local?: number
+          id?: string
+          key: string
+          last_run_at?: string | null
+          minute_local?: number
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          hour_local?: number
+          id?: string
+          key?: string
+          last_run_at?: string | null
+          minute_local?: number
+          timezone?: string
+          updated_at?: string
         }
         Relationships: []
       }

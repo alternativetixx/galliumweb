@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     await supabase.from("uptime_records").insert({ status: "offline", response_time_ms: 0, api_endpoint: "bot-offline", case_id: caseRow.data?.id });
     await supabase.from("downtime_incidents").insert({ bot_id: bot.bot_id, started_at: new Date().toISOString(), reason, case_id: caseRow.data?.id });
 
-    await sendWebhooks(supabase, "bot_status_change", {
+    await sendWebhooks(supabase, "error_logged", {
       title: caseRow.data?.webhook_title || "🔴 Bot Offline",
       description: caseRow.data?.webhook_description || `**${bot.bot_name || "Gallium"}** went offline.\n\nReason: ${reason}`,
       color: 0xff3366,
