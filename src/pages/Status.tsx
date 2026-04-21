@@ -10,6 +10,7 @@ import SlaBreakdown from "@/components/SlaBreakdown";
 import { Button } from "@/components/ui/button";
 import PageSeo from "@/components/PageSeo";
 import { getEffectiveBotStatus } from "@/lib/status";
+import PublicCaseLookup from "@/components/PublicCaseLookup";
 
 const StatusPage = () => {
   const navigate = useNavigate();
