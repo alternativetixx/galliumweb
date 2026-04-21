@@ -90,6 +90,7 @@ const sections = [
     items: [
       { to: "/admin/api-keys", icon: Key, label: "API Keys" },
       { to: "/admin/export", icon: Download, label: "Data Export" },
+      { to: "/admin/audit-export", icon: Download, label: "Audit Export" },
       { to: "/admin/backup", icon: Download, label: "Backup/Restore" },
       { to: "/admin/custom-css", icon: Code, label: "Custom CSS" },
       { to: "/admin/cron-jobs", icon: Clock, label: "Cron Jobs" },

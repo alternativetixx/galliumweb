@@ -10,6 +10,7 @@ import SlaBreakdown from "@/components/SlaBreakdown";
 import { Button } from "@/components/ui/button";
 import PageSeo from "@/components/PageSeo";
 import { getEffectiveBotStatus } from "@/lib/status";
+import PublicCaseLookup from "@/components/PublicCaseLookup";
 
 const StatusPage = () => {
   const navigate = useNavigate();
@@ -103,6 +104,7 @@ const StatusPage = () => {
         </motion.div>
 
         <div className="mb-8"><SlaBreakdown /></div>
+        <div className="mb-8"><PublicCaseLookup /></div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-8 mb-8 relative overflow-hidden">
           <motion.div className="absolute inset-0 bg-gradient-to-r from-primary/3 to-secondary/3" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 4, repeat: Infinity }} />
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
