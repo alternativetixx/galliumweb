@@ -72,6 +72,8 @@ import AdminExternalHealth from "./pages/admin/AdminExternalHealth";
 import AdminCronJobs from "./pages/admin/AdminCronJobs";
 import AdminCaseSearch from "./pages/admin/AdminCaseSearch";
 import AdminDailyReport from "./pages/admin/AdminDailyReport";
+import CasePage from "./pages/CasePage";
+import AdminAuditExport from "./pages/admin/AdminAuditExport";
 
 const queryClient = new QueryClient();
 
