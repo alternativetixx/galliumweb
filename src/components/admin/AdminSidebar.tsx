@@ -21,6 +21,8 @@ const sections = [
       { to: "/admin/feature-flags", icon: Flag, label: "Feature Flags" },
       { to: "/admin/incidents", icon: AlertTriangle, label: "Incidents" },
       { to: "/admin/maintenance-windows", icon: CalendarClock, label: "Maintenance Plan" },
+      { to: "/admin/case-search", icon: SearchIcon, label: "Case Search" },
+      { to: "/admin/daily-report", icon: Mail, label: "Daily Report" },
     ],
   },
   {

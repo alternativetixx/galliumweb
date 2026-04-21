@@ -70,6 +70,8 @@ import AdminSubscribers from "./pages/admin/AdminSubscribers";
 import AdminConfirmSettings from "./pages/admin/AdminConfirmSettings";
 import AdminExternalHealth from "./pages/admin/AdminExternalHealth";
 import AdminCronJobs from "./pages/admin/AdminCronJobs";
+import AdminCaseSearch from "./pages/admin/AdminCaseSearch";
+import AdminDailyReport from "./pages/admin/AdminDailyReport";
 
 const queryClient = new QueryClient();
 
@@ -160,6 +162,8 @@ const AppLayout = () => {
           <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
           <Route path="/admin/external-health" element={<AdminExternalHealth />} />
           <Route path="/admin/cron-jobs" element={<AdminCronJobs />} />
+          <Route path="/admin/case-search" element={<AdminCaseSearch />} />
+          <Route path="/admin/daily-report" element={<AdminDailyReport />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
