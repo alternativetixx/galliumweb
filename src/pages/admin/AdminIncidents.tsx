@@ -46,7 +46,7 @@ const AdminIncidents = () => {
   const ask = (title: string, run: () => void) => setConfirm({ title, run });
 
   const addManual = () => guard("save", async () => {
-    const caseRow = await supabase.from("event_cases" as any).insert({
+    const caseRow: any = await supabase.from("event_cases" as any).insert({
       case_code: makeCaseCode(),
       source_type: "manual_incident",
       title: reason || "Manual incident",
