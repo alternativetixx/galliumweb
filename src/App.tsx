@@ -120,6 +120,7 @@ const AppLayout = () => {
           <Route path="/terms" element={<Terms />} />
           <Route path="/status" element={<StatusPage />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/case/:code" element={<CasePage />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/commands" element={<AdminCommands />} />
@@ -166,6 +167,7 @@ const AppLayout = () => {
           <Route path="/admin/cron-jobs" element={<AdminCronJobs />} />
           <Route path="/admin/case-search" element={<AdminCaseSearch />} />
           <Route path="/admin/daily-report" element={<AdminDailyReport />} />
+          <Route path="/admin/audit-export" element={<AdminAuditExport />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
