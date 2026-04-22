@@ -5,6 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
+import { sendCaseWebhook } from "@/lib/caseWebhook";
+import { toast } from "sonner";
+
+const makeCaseCode = () => `CHG-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 
 interface Entry { id: string; version: string; title: string; description: string; release_date: string; }
 
@@ -17,7 +21,20 @@ const AdminChangelog = () => {
   useEffect(() => { load(); }, []);
 
   const save = async () => {
-    await supabase.from("changelog_entries").insert(form);
+    const caseRow: any = await supabase.from("event_cases" as any).insert({
+      case_code: makeCaseCode(),
+      source_type: "changelog",
+      title: `v${form.version} — ${form.title}`,
+      summary: form.description || form.title,
+      webhook_title: `🚀 Released v${form.version}: ${form.title}`,
+      webhook_description: form.description || form.title,
+      status: "resolved",
+    } as any).select("*").single();
+    await supabase.from("changelog_entries").insert({ ...form, case_id: caseRow.data?.id } as any);
+    if (caseRow.data?.id) {
+      const r = await sendCaseWebhook(caseRow.data.id);
+      toast.success(`Released & posted to ${r.sent}/${r.total} webhooks`);
+    }
     setAdding(false); setForm({ version: "", title: "", description: "", release_date: new Date().toISOString().split("T")[0] }); load();
   };
 
