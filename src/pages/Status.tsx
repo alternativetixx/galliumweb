@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import PageSeo from "@/components/PageSeo";
 import { getEffectiveBotStatus } from "@/lib/status";
 import PublicCaseLookup from "@/components/PublicCaseLookup";
+import RssCard from "@/components/RssCard";
 
 const StatusPage = () => {
   const navigate = useNavigate();
