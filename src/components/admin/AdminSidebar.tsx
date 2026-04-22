@@ -23,6 +23,7 @@ const sections = [
       { to: "/admin/maintenance-windows", icon: CalendarClock, label: "Maintenance Plan" },
       { to: "/admin/case-search", icon: SearchIcon, label: "Case Search" },
       { to: "/admin/daily-report", icon: Mail, label: "Daily Report" },
+      { to: "/admin/weekly-digest", icon: CalendarClock, label: "Weekly Digest" },
     ],
   },
   {

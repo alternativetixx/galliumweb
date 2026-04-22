@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import PageSeo from "@/components/PageSeo";
 import { getEffectiveBotStatus } from "@/lib/status";
 import PublicCaseLookup from "@/components/PublicCaseLookup";
+import RssCard from "@/components/RssCard";
 
 const StatusPage = () => {
   const navigate = useNavigate();
@@ -127,6 +128,7 @@ const StatusPage = () => {
         </motion.div>
 
         <div className="mb-8"><StatusSubscribeForm /></div>
+        <div className="mb-8"><RssCard /></div>
 
         {(!fullView || activeTab === "list") && chartData.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8">

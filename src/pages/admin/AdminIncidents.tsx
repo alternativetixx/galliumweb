@@ -9,6 +9,7 @@ import { useGuardedAction } from "@/hooks/useConfirmSetting";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { sendCaseWebhook } from "@/lib/caseWebhook";
 
 const fmtDur = (s: number | null) => {
   if (!s) return "—";
@@ -56,6 +57,10 @@ const AdminIncidents = () => {
     } as any).select("*").single();
 
     await supabase.from("downtime_incidents").insert({ reason: reason || "Manual entry", started_at: new Date().toISOString(), case_id: caseRow.data?.id } as any);
+    if (caseRow.data?.id) {
+      const r = await sendCaseWebhook(caseRow.data.id);
+      if (r?.sent) toast.success(`Webhook sent (${r.sent}/${r.total})`);
+    }
     setReason("");
     toast.success("Incident logged");
     load();
