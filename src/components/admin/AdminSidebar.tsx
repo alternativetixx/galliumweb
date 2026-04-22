@@ -75,6 +75,7 @@ const sections = [
     items: [
       { to: "/admin/discord-webhook", icon: Webhook, label: "Discord Webhook" },
       { to: "/admin/webhook-notifications", icon: BellRing, label: "Webhook Alerts" },
+      { to: "/admin/webhook-tester", icon: Webhook, label: "Webhook Tester" },
       { to: "/admin/notifications", icon: Bell, label: "Notifications" },
       { to: "/admin/maintenance", icon: Wrench, label: "Maintenance" },
       { to: "/admin/subscribers", icon: Mail, label: "Subscribers" },

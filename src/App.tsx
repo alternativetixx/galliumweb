@@ -13,6 +13,7 @@ import ParticleField from "./components/ParticleField";
 import ScrollToTop from "./components/ScrollToTop";
 import PageTransition from "./components/PageTransition";
 import PageSeo from "./components/PageSeo";
+import PublicCommandPalette from "./components/PublicCommandPalette";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -77,6 +78,7 @@ import AdminAuditExport from "./pages/admin/AdminAuditExport";
 import AdminRetention from "./pages/admin/AdminRetention";
 import AdminStatusBadge from "./pages/admin/AdminStatusBadge";
 import AdminWeeklyDigest from "./pages/admin/AdminWeeklyDigest";
+import AdminWebhookTester from "./pages/admin/AdminWebhookTester";
 
 const queryClient = new QueryClient();
 
@@ -112,6 +114,7 @@ const AppLayout = () => {
       {!isAdmin && <Navbar />}
       {!isAdmin && <AnnouncementBanner />}
       {!isAdmin && <ScrollToTop />}
+      {!isAdmin && <PublicCommandPalette />}
       <PageTransition>
         <Routes>
           <Route path="/" element={<Index />} />
@@ -174,6 +177,7 @@ const AppLayout = () => {
           <Route path="/admin/retention" element={<AdminRetention />} />
           <Route path="/admin/status-badge" element={<AdminStatusBadge />} />
           <Route path="/admin/weekly-digest" element={<AdminWeeklyDigest />} />
+          <Route path="/admin/webhook-tester" element={<AdminWebhookTester />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
