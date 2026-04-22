@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useGuardedAction } from "@/hooks/useConfirmSetting";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Save, Send, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Save, Send, Trash2, Link as LinkIcon } from "lucide-react";
 import { toast } from "sonner";
 import { sendCaseWebhook } from "@/lib/caseWebhook";
 
@@ -139,6 +139,7 @@ const AdminIncidents = () => {
                   {!i.resolved && <Button size="sm" variant="outline" onClick={() => resolve(i)}>Resolve</Button>}
                   <Button size="sm" variant="outline" onClick={() => saveCase(i)}><Save size={14} /></Button>
                   {i.case && <Button size="sm" variant="outline" onClick={() => saveAndResend(i)} title="Save & resend Discord webhook"><Send size={14} /></Button>}
+                  {i.case?.case_code && <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/case/${i.case.case_code}`); toast.success("Public link copied"); }} title="Copy public case link"><LinkIcon size={14} /></Button>}
                   <Button size="sm" variant="ghost" onClick={() => remove(i)}><Trash2 size={14} /></Button>
                 </div>
               </div>
