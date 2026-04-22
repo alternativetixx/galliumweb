@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import {
   LayoutDashboard, Terminal, Activity, ToggleLeft, BarChart3, Flag, AlertTriangle,
   CalendarClock, Type, FileText, Megaphone, Clock, Users, Image, Newspaper,
   Settings, Search, Link2, Globe, Navigation, Shield, Bot, Key, Webhook,
-  BellRing, Bell, Wrench, Mail, ShieldCheck, Download, Code,
+  BellRing, Bell, Wrench, Mail, ShieldCheck, Download, Code, Hash,
 } from "lucide-react";
 
 const items = [
@@ -55,6 +56,8 @@ const items = [
 
 const AdminCommandPalette = () => {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [cases, setCases] = useState<any[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -68,13 +71,34 @@ const AdminCommandPalette = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) { setCases([]); return; }
+    const t = setTimeout(async () => {
+      const { data } = await supabase.from("event_cases").select("case_code,title,status").or(`case_code.ilike.%${q}%,title.ilike.%${q}%`).limit(8);
+      setCases(data || []);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [query]);
+
   const groups = Array.from(new Set(items.map((i) => i.group)));
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Jump to admin page... (⌘K)" />
+      <CommandInput placeholder="Jump to page or search case code... (⌘K)" value={query} onValueChange={setQuery} />
       <CommandList>
         <CommandEmpty>No results.</CommandEmpty>
+        {cases.length > 0 && (
+          <CommandGroup heading="Cases">
+            {cases.map((c) => (
+              <CommandItem key={c.case_code} onSelect={() => { setOpen(false); navigate(`/case/${c.case_code}`); }} value={`case ${c.case_code} ${c.title}`}>
+                <Hash className="mr-2 h-4 w-4 text-primary" />
+                <span className="font-mono text-xs mr-2">{c.case_code}</span>
+                <span className="truncate">{c.title}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
         {groups.map((g) => (
           <CommandGroup key={g} heading={g}>
             {items.filter((i) => i.group === g).map((i) => (

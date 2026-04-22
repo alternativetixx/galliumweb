@@ -5,6 +5,9 @@ import { ArrowLeft, Hash, AlertCircle, CheckCircle2, Calendar } from "lucide-rea
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import PageSeo from "@/components/PageSeo";
+import CaseTimeline from "@/components/CaseTimeline";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const labelFor: Record<string, string> = {
   bot_offline: "Bot offline",
@@ -45,10 +48,13 @@ const CasePage = () => {
   );
 
   const isResolved = caseRow.status === "resolved" || caseRow.status === "closed";
+  const projectRef = (import.meta.env.VITE_SUPABASE_PROJECT_ID as string) || "";
+  const ogUrl = `https://${projectRef}.supabase.co/functions/v1/og-case?code=${encodeURIComponent(caseRow.case_code)}`;
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
   return (
     <div className="container mx-auto px-4 pt-32 pb-20 max-w-3xl">
-      <PageSeo pageKey={`case-${caseRow.case_code}`} title={`${caseRow.case_code} · ${caseRow.title} | Gallium`} description={caseRow.summary || caseRow.title} path={`/case/${caseRow.case_code}`} />
+      <PageSeo pageKey={`case-${caseRow.case_code}`} title={`${caseRow.case_code} · ${caseRow.title} | Gallium`} description={caseRow.summary || caseRow.title} path={`/case/${caseRow.case_code}`} ogImage={ogUrl} />
       <Link to="/status" className="inline-flex items-center gap-1 text-muted-foreground text-sm mb-4 hover:text-primary"><ArrowLeft size={14} /> Back to status</Link>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-8">
@@ -74,6 +80,13 @@ const CasePage = () => {
           <Calendar size={12} />
           Opened {new Date(caseRow.created_at).toLocaleString()}
           {caseRow.updated_at !== caseRow.created_at && <> · Updated {new Date(caseRow.updated_at).toLocaleString()}</>}
+        </div>
+
+        <CaseTimeline caseId={caseRow.id} sourceType={caseRow.source_type} />
+
+        <div className="flex gap-2 mt-6 pt-4 border-t border-border/30">
+          <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(shareUrl); toast.success("Link copied"); }}>Copy link</Button>
+          <Button size="sm" variant="outline" asChild><a href={ogUrl} target="_blank" rel="noopener noreferrer">Preview share image</a></Button>
         </div>
       </motion.div>
     </div>

@@ -5,7 +5,7 @@ import {
   MessageSquare, Megaphone, Clock, Users, Flag, BarChart3, Shield,
   Key, Download, Code, Webhook, Bell, Wrench, LogOut, ChevronLeft, ChevronRight,
   Globe, Link2, Navigation, Type, Search as SearchIcon, Image, BellRing, Bot,
-  AlertTriangle, Newspaper, Mail, ShieldCheck, CalendarClock
+  AlertTriangle, Newspaper, Mail, ShieldCheck, CalendarClock, Trash2, BadgeCheck
 } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 
@@ -94,6 +94,8 @@ const sections = [
       { to: "/admin/backup", icon: Download, label: "Backup/Restore" },
       { to: "/admin/custom-css", icon: Code, label: "Custom CSS" },
       { to: "/admin/cron-jobs", icon: Clock, label: "Cron Jobs" },
+      { to: "/admin/retention", icon: Trash2, label: "Data Retention" },
+      { to: "/admin/status-badge", icon: BadgeCheck, label: "Status Badge" },
     ],
   },
 ];

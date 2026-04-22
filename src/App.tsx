@@ -74,6 +74,8 @@ import AdminCaseSearch from "./pages/admin/AdminCaseSearch";
 import AdminDailyReport from "./pages/admin/AdminDailyReport";
 import CasePage from "./pages/CasePage";
 import AdminAuditExport from "./pages/admin/AdminAuditExport";
+import AdminRetention from "./pages/admin/AdminRetention";
+import AdminStatusBadge from "./pages/admin/AdminStatusBadge";
 
 const queryClient = new QueryClient();
 
@@ -168,6 +170,8 @@ const AppLayout = () => {
           <Route path="/admin/case-search" element={<AdminCaseSearch />} />
           <Route path="/admin/daily-report" element={<AdminDailyReport />} />
           <Route path="/admin/audit-export" element={<AdminAuditExport />} />
+          <Route path="/admin/retention" element={<AdminRetention />} />
+          <Route path="/admin/status-badge" element={<AdminStatusBadge />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
