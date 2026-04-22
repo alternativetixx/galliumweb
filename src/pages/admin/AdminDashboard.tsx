@@ -62,6 +62,24 @@ const AdminDashboard = () => {
         <h2 className="text-lg font-semibold text-foreground mb-2">Welcome back, Admin</h2>
         <p className="text-sm text-muted-foreground">Use the sidebar to manage your bot, content, and settings. Stats refresh every 5 seconds.</p>
       </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        {[
+          { to: "/admin/case-search", icon: Search, label: "Case Search" },
+          { to: "/admin/incidents", icon: AlertTriangle, label: "Incidents" },
+          { to: "/admin/weekly-digest", icon: Send, label: "Send Digest" },
+          { to: "/admin/retention", icon: Trash2, label: "Cleanup" },
+          { to: "/admin/error-log", icon: FileText, label: "Errors" },
+          { to: "/admin/daily-report", icon: Mail, label: "Daily Report" },
+          { to: "/admin/status-badge", icon: BarChart3, label: "Status Badge" },
+          { to: "/admin/audit-export", icon: FileText, label: "Audit Export" },
+        ].map((q) => (
+          <Link key={q.to} to={q.to} className="glass rounded-lg p-3 flex items-center gap-2 hover:border-primary/40 border border-transparent transition-all">
+            <q.icon size={14} className="text-primary" />
+            <span className="text-xs font-medium text-foreground">{q.label}</span>
+          </Link>
+        ))}
+      </div>
     </AdminLayout>
   );
 };
