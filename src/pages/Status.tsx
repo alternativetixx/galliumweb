@@ -128,6 +128,7 @@ const StatusPage = () => {
         </motion.div>
 
         <div className="mb-8"><StatusSubscribeForm /></div>
+        <div className="mb-8"><RssCard /></div>
 
         {(!fullView || activeTab === "list") && chartData.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8">

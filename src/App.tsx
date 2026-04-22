@@ -76,6 +76,7 @@ import CasePage from "./pages/CasePage";
 import AdminAuditExport from "./pages/admin/AdminAuditExport";
 import AdminRetention from "./pages/admin/AdminRetention";
 import AdminStatusBadge from "./pages/admin/AdminStatusBadge";
+import AdminWeeklyDigest from "./pages/admin/AdminWeeklyDigest";
 
 const queryClient = new QueryClient();
 
@@ -172,6 +173,7 @@ const AppLayout = () => {
           <Route path="/admin/audit-export" element={<AdminAuditExport />} />
           <Route path="/admin/retention" element={<AdminRetention />} />
           <Route path="/admin/status-badge" element={<AdminStatusBadge />} />
+          <Route path="/admin/weekly-digest" element={<AdminWeeklyDigest />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
