@@ -6,6 +6,7 @@ type PageSeoProps = {
   title: string;
   description: string;
   path: string;
+  ogImage?: string;
 };
 
 const DEFAULT_SITE_URL = "https://galliumdc.vercel.app";
@@ -32,7 +33,7 @@ const setCanonical = (href: string) => {
 
 const normalizePath = (path: string) => (path.startsWith("/") ? path : `/${path}`);
 
-const PageSeo = ({ pageKey, title, description, path }: PageSeoProps) => {
+const PageSeo = ({ pageKey, title, description, path, ogImage }: PageSeoProps) => {
   useEffect(() => {
     let alive = true;
 
@@ -53,7 +54,7 @@ const PageSeo = ({ pageKey, title, description, path }: PageSeoProps) => {
       const siteUrl = globalSeo.siteUrl || DEFAULT_SITE_URL;
       const finalPath = pageOverride.path || path;
       const finalUrl = `${siteUrl.replace(/\/$/, "")}${normalizePath(finalPath)}`;
-      const image = pageOverride.image || globalSeo.image || `${siteUrl.replace(/\/$/, "")}/favicon.ico`;
+      const image = ogImage || pageOverride.image || globalSeo.image || `${siteUrl.replace(/\/$/, "")}/favicon.ico`;
 
       document.title = finalTitle;
       setMetaTag('meta[name="description"]', "name", "description", finalDescription);
@@ -72,7 +73,7 @@ const PageSeo = ({ pageKey, title, description, path }: PageSeoProps) => {
     return () => {
       alive = false;
     };
-  }, [description, pageKey, path, title]);
+  }, [description, pageKey, path, title, ogImage]);
 
   return null;
 };
