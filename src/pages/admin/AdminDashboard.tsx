@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { BarChart3, Users, Terminal, Activity, AlertTriangle, Mail, Newspaper } from "lucide-react";
+import { BarChart3, Users, Terminal, Activity, AlertTriangle, Mail, Newspaper, Search, Send, Trash2, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({ commands: 0, pageViews: 0, uptimeRecords: 0, faqs: 0, incidents: 0, subscribers: 0, posts: 0 });
