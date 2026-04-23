@@ -65,14 +65,14 @@ const AdminDashboard = () => {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
         {[
-          { to: "/admin/case-search", icon: Search, label: "Case Search" },
-          { to: "/admin/incidents", icon: AlertTriangle, label: "Incidents" },
-          { to: "/admin/weekly-digest", icon: Send, label: "Send Digest" },
-          { to: "/admin/retention", icon: Trash2, label: "Cleanup" },
-          { to: "/admin/error-log", icon: FileText, label: "Errors" },
-          { to: "/admin/daily-report", icon: Mail, label: "Daily Report" },
-          { to: "/admin/status-badge", icon: BarChart3, label: "Status Badge" },
-          { to: "/admin/audit-export", icon: FileText, label: "Audit Export" },
+          { to: "/admin/cases?tab=search", icon: Search, label: "Case Search" },
+          { to: "/admin/monitoring?tab=incidents", icon: AlertTriangle, label: "Incidents" },
+          { to: "/admin/comms?tab=weekly", icon: Send, label: "Send Digest" },
+          { to: "/admin/system?tab=retention", icon: Trash2, label: "Cleanup" },
+          { to: "/admin/monitoring?tab=errors", icon: FileText, label: "Errors" },
+          { to: "/admin/comms?tab=daily", icon: Mail, label: "Daily Report" },
+          { to: "/admin/monitoring?tab=badge", icon: BarChart3, label: "Status Badge" },
+          { to: "/admin/cases?tab=audit", icon: FileText, label: "Audit Export" },
         ].map((q) => (
           <Link key={q.to} to={q.to} className="glass rounded-lg p-3 flex items-center gap-2 hover:border-primary/40 border border-transparent transition-all">
             <q.icon size={14} className="text-primary" />
