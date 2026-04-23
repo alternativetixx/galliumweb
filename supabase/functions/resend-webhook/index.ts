@@ -7,10 +7,10 @@ const corsHeaders = {
 };
 
 const eventTypeFor = (sourceType: string) => {
-  if (sourceType.includes("offline") || sourceType.includes("incident") || sourceType.includes("error")) return "error_logged";
-  if (sourceType.includes("online") || sourceType.includes("recovery")) return "bot_status_change";
-  if (sourceType.includes("changelog") || sourceType.includes("feature")) return "changelog_published";
-  if (sourceType.includes("maintenance")) return "maintenance_scheduled";
+  if (sourceType.includes("offline") || sourceType.includes("incident") || sourceType.includes("error") || sourceType.includes("watchdog")) return "error_logged";
+  if (sourceType.includes("online") || sourceType.includes("recovery") || sourceType.includes("status") || sourceType.includes("maintenance")) return "bot_status_change";
+  if (sourceType.includes("changelog") || sourceType.includes("command") || sourceType.includes("feature")) return "new_command";
+  if (sourceType.includes("daily_report") || sourceType.includes("weekly") || sourceType.includes("digest") || sourceType.includes("report")) return "daily_report";
   return "bot_status_change";
 };
 

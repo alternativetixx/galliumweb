@@ -1,0 +1,1 @@
+ALTER TABLE public.report_settings ADD COLUMN IF NOT EXISTS weekday integer NOT NULL DEFAULT 1;

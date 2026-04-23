@@ -1,25 +1,29 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Globe, RefreshCw } from "lucide-react";
+import { Activity, Mail, CalendarRange, RefreshCw, Trash2 } from "lucide-react";
 
 const AdminCronJobs = () => {
-  const [latestExternal, setLatestExternal] = useState<any>(null);
   const [recentUptime, setRecentUptime] = useState<any[]>([]);
+  const [reportSettings, setReportSettings] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
-    const [ext, up] = await Promise.all([
-      supabase.from("external_health_checks").select("*").order("checked_at", { ascending: false }).limit(1).maybeSingle(),
+    const [up, rs] = await Promise.all([
       supabase.from("uptime_records").select("*").eq("api_endpoint", "watchdog").order("checked_at", { ascending: false }).limit(10),
+      supabase.from("report_settings").select("*"),
     ]);
-    setLatestExternal(ext.data);
     setRecentUptime(up.data || []);
+    setReportSettings(rs.data || []);
     setLoading(false);
   };
 
   useEffect(() => { load(); const i = setInterval(load, 5000); return () => clearInterval(i); }, []);
+
+  const daily = reportSettings.find((r) => r.key === "daily_status");
+  const weekly = reportSettings.find((r) => r.key === "weekly_digest");
+  const fmtTime = (h: number, m: number) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 
   const jobs = [
     {
@@ -30,11 +34,25 @@ const AdminCronJobs = () => {
       lastResult: recentUptime[0] ? `${recentUptime.length} watchdog flags in last 10 records` : "No flags yet",
     },
     {
-      name: "external-health-check",
-      schedule: "Every 1 minute",
-      icon: Globe,
-      lastRun: latestExternal?.checked_at,
-      lastResult: latestExternal ? `${latestExternal.status} (${latestExternal.response_time_ms || 0}ms)` : "No data yet",
+      name: "daily-report",
+      schedule: daily ? `${fmtTime(daily.hour_local, daily.minute_local)} ${daily.timezone} (checked every minute)` : "Configure in Communication → Daily report",
+      icon: Mail,
+      lastRun: daily?.last_run_at,
+      lastResult: daily?.enabled === false ? "Disabled" : daily?.last_run_at ? "Sent" : "Not yet sent",
+    },
+    {
+      name: "weekly-digest",
+      schedule: weekly ? `Wkday ${weekly.weekday ?? 1} at ${fmtTime(weekly.hour_local, weekly.minute_local)} ${weekly.timezone}` : "Configure in Communication → Weekly digest",
+      icon: CalendarRange,
+      lastRun: weekly?.last_run_at,
+      lastResult: weekly?.enabled === false ? "Disabled" : weekly?.last_run_at ? "Sent" : "Not yet sent",
+    },
+    {
+      name: "retention-cleanup",
+      schedule: "On demand",
+      icon: Trash2,
+      lastRun: null,
+      lastResult: "Trigger from System → Data retention",
     },
   ];
 
@@ -69,7 +87,7 @@ const AdminCronJobs = () => {
         ))}
       </div>
       <div className="glass rounded-xl p-5 mt-6 text-xs text-muted-foreground">
-        Both jobs run on the database scheduler (pg_cron) every minute. Watchdog marks bots offline after 5m30s of no heartbeat. External health pings the public API and logs latency.
+        Watchdog and report dispatchers run every minute via the database scheduler. Reports self-gate on the schedule you save in Communication.
       </div>
     </AdminLayout>
   );

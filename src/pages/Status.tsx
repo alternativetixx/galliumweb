@@ -20,7 +20,6 @@ const StatusPage = () => {
   const activeTab = params.get("tab") === "graphs" ? "graphs" : "list";
   const [botData, setBotData] = useState<any>(null);
   const [records, setRecords] = useState<any[]>([]);
-  const [externalChecks, setExternalChecks] = useState<any[]>([]);
   const [incidents, setIncidents] = useState<any[]>([]);
   const [maintenance, setMaintenance] = useState<any[]>([]);
   const [manualStatus, setManualStatus] = useState<string | null>(null);
@@ -30,14 +29,12 @@ const StatusPage = () => {
     Promise.all([
       supabase.from("bot_instances").select("*").eq("bot_id", "main").maybeSingle(),
       supabase.from("uptime_records").select("*").order("checked_at", { ascending: false }).limit(limit),
-      supabase.from("external_health_checks").select("*").order("checked_at", { ascending: false }).limit(50),
       supabase.from("downtime_incidents").select("*").order("started_at", { ascending: false }).limit(fullView ? 100 : 10),
       supabase.from("maintenance_windows").select("*").gte("ends_at", new Date().toISOString()).order("starts_at").limit(5),
       supabase.from("site_settings").select("value").eq("key", "bot_status").maybeSingle(),
-    ]).then(([bot, recs, ext, inc, m, statusSetting]) => {
+    ]).then(([bot, recs, inc, m, statusSetting]) => {
       if (bot.data) setBotData(bot.data);
       if (recs.data) setRecords(recs.data);
-      if (ext.data) setExternalChecks(ext.data);
       if (inc.data) setIncidents(inc.data);
       if (m.data) setMaintenance(m.data);
       const nextManual = statusSetting.data?.value && typeof statusSetting.data.value === "object" && "status" in statusSetting.data.value ? (statusSetting.data.value as any).status : null;
@@ -51,7 +48,6 @@ const StatusPage = () => {
     const channel = supabase.channel(`status-page-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "bot_instances" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "uptime_records" }, load)
-      .on("postgres_changes", { event: "*", schema: "public", table: "external_health_checks" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "downtime_incidents" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "maintenance_windows" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, load)
@@ -148,8 +144,6 @@ const StatusPage = () => {
         {incidents.length > 0 && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8"><h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-destructive" />{fullView ? "All Incidents" : "Recent Incidents"}</h3><div className="space-y-2 max-h-96 overflow-y-auto">{incidents.map((i) => <div key={i.id} className="rounded-xl bg-card/30 p-3 flex items-center justify-between"><div><p className="text-sm text-foreground">{i.reason || "Downtime"}</p><p className="text-xs text-muted-foreground">{new Date(i.started_at).toLocaleString()}{i.ended_at && ` · ${Math.round((i.duration_seconds || 0) / 60)}m`}</p></div><span className={`text-xs font-bold ${i.resolved ? "text-[hsl(var(--neon-green))]" : "text-destructive"}`}>{i.resolved ? "Resolved" : "Ongoing"}</span></div>)}</div></motion.div>}
 
         {(!fullView || activeTab === "list") && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8"><h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" />Uptime History ({records.length} checks)</h3><div className="flex flex-wrap gap-1">{records.slice().reverse().map((r) => <motion.div key={r.id} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} className={`w-2.5 h-10 rounded-sm transition-all hover:scale-y-125 ${r.status === "online" ? "bg-[hsl(var(--neon-green))]/60 hover:bg-[hsl(var(--neon-green))]" : "bg-destructive/60 hover:bg-destructive"}`} title={`${r.status} — ${new Date(r.checked_at).toLocaleString()}${r.response_time_ms ? ` (${r.response_time_ms}ms)` : ""}`} />)}</div></motion.div>}
-
-        {fullView && externalChecks.length > 0 && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6 mb-8"><h3 className="text-lg font-bold text-foreground mb-4">External API Checks</h3><div className="space-y-1 max-h-80 overflow-y-auto">{externalChecks.map((c) => <div key={c.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-muted/30"><div className="flex items-center gap-2">{c.status === "online" ? <CheckCircle size={12} className="text-[hsl(var(--neon-green))]" /> : <XCircle size={12} className="text-destructive" />}<span className="capitalize text-foreground">{c.status}</span>{c.status_code && <span className="text-muted-foreground">[{c.status_code}]</span>}{c.response_time_ms !== null && <span className="text-muted-foreground">{c.response_time_ms}ms</span>}</div><span className="text-muted-foreground">{new Date(c.checked_at).toLocaleString()}</span></div>)}</div></motion.div>}
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-6"><h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><Clock className="w-5 h-5 text-primary" />Recent Pings</h3><div className="space-y-2 max-h-[400px] overflow-y-auto">{records.slice(0, fullView ? 200 : 30).map((r) => <div key={r.id} className="flex items-center justify-between py-2 px-3 rounded-xl bg-card/30 hover:bg-card/50 transition-colors"><div className="flex items-center gap-3">{r.status === "online" ? <CheckCircle className="w-4 h-4 text-[hsl(var(--neon-green))]" /> : <XCircle className="w-4 h-4 text-destructive" />}<span className="text-sm font-medium text-foreground capitalize">{r.status}</span>{r.response_time_ms !== null && <span className="text-xs text-muted-foreground">{r.response_time_ms}ms</span>}{r.api_endpoint && <span className="text-xs text-muted-foreground/70">{r.api_endpoint}</span>}</div><span className="text-xs text-muted-foreground">{new Date(r.checked_at).toLocaleString()}</span></div>)}</div></motion.div>
       </div>

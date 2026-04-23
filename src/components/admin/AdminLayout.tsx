@@ -1,11 +1,22 @@
-import { ReactNode } from "react";
+import { ReactNode, createContext, useContext } from "react";
 import AdminSidebar from "./AdminSidebar";
 import AdminCommandPalette from "./AdminCommandPalette";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Search } from "lucide-react";
 
+const NestedCtx = createContext(false);
+
+export const NestedAdminProvider = ({ children }: { children: ReactNode }) => (
+  <NestedCtx.Provider value={true}>{children}</NestedCtx.Provider>
+);
+
 const AdminLayout = ({ children }: { children: ReactNode }) => {
   const { loading } = useAdminAuth();
+  const nested = useContext(NestedCtx);
+
+  // When rendered inside a hub page that already provides the chrome,
+  // strip our own sidebar/header so we don't double-render.
+  if (nested) return <>{children}</>;
 
   if (loading) {
     return (

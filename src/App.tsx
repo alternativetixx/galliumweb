@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,59 +26,20 @@ import Terms from "./pages/Terms";
 import StatusPage from "./pages/Status";
 import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
+import CasePage from "./pages/CasePage";
 
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminCommands from "./pages/admin/AdminCommands";
-import AdminUptime from "./pages/admin/AdminUptime";
-import AdminBotStatus from "./pages/admin/AdminBotStatus";
-import AdminStats from "./pages/admin/AdminStats";
-import AdminFeatureFlags from "./pages/admin/AdminFeatureFlags";
-import AdminHero from "./pages/admin/AdminHero";
-import AdminFaq from "./pages/admin/AdminFaq";
-import AdminAnnouncement from "./pages/admin/AdminAnnouncement";
-import AdminChangelog from "./pages/admin/AdminChangelog";
-import AdminTeam from "./pages/admin/AdminTeam";
-import AdminTheme from "./pages/admin/AdminTheme";
-import AdminSeo from "./pages/admin/AdminSeo";
-import AdminSocialLinks from "./pages/admin/AdminSocialLinks";
-import AdminFooter from "./pages/admin/AdminFooter";
-import AdminNavLinks from "./pages/admin/AdminNavLinks";
-import AdminPrivacyLinks from "./pages/admin/AdminPrivacyLinks";
-import AdminPageViews from "./pages/admin/AdminPageViews";
-import AdminUptimeHistory from "./pages/admin/AdminUptimeHistory";
-import AdminApiHealth from "./pages/admin/AdminApiHealth";
-import AdminErrorLog from "./pages/admin/AdminErrorLog";
-import AdminVisitors from "./pages/admin/AdminVisitors";
-import AdminActivityLog from "./pages/admin/AdminActivityLog";
-import AdminSessions from "./pages/admin/AdminSessions";
-import Admin2fa from "./pages/admin/Admin2fa";
-import AdminPassword from "./pages/admin/AdminPassword";
-import AdminLoginHistory from "./pages/admin/AdminLoginHistory";
-import AdminDiscordWebhook from "./pages/admin/AdminDiscordWebhook";
-import AdminNotifications from "./pages/admin/AdminNotifications";
-import AdminMaintenance from "./pages/admin/AdminMaintenance";
-import AdminApiKeys from "./pages/admin/AdminApiKeys";
-import AdminExport from "./pages/admin/AdminExport";
-import AdminBackup from "./pages/admin/AdminBackup";
-import AdminCustomCss from "./pages/admin/AdminCustomCss";
-import AdminLogo from "./pages/admin/AdminLogo";
-import AdminWebhookNotifications from "./pages/admin/AdminWebhookNotifications";
-import AdminIncidents from "./pages/admin/AdminIncidents";
-import AdminMaintenanceWindows from "./pages/admin/AdminMaintenanceWindows";
-import AdminBlog from "./pages/admin/AdminBlog";
-import AdminSubscribers from "./pages/admin/AdminSubscribers";
-import AdminConfirmSettings from "./pages/admin/AdminConfirmSettings";
-import AdminExternalHealth from "./pages/admin/AdminExternalHealth";
-import AdminCronJobs from "./pages/admin/AdminCronJobs";
-import AdminCaseSearch from "./pages/admin/AdminCaseSearch";
-import AdminDailyReport from "./pages/admin/AdminDailyReport";
-import CasePage from "./pages/CasePage";
-import AdminAuditExport from "./pages/admin/AdminAuditExport";
-import AdminRetention from "./pages/admin/AdminRetention";
-import AdminStatusBadge from "./pages/admin/AdminStatusBadge";
-import AdminWeeklyDigest from "./pages/admin/AdminWeeklyDigest";
-import AdminWebhookTester from "./pages/admin/AdminWebhookTester";
+
+// 8 hub pages
+import MonitoringHub from "./pages/admin/hubs/MonitoringHub";
+import ContentHub from "./pages/admin/hubs/ContentHub";
+import AppearanceHub from "./pages/admin/hubs/AppearanceHub";
+import CommsHub from "./pages/admin/hubs/CommsHub";
+import SecurityHub from "./pages/admin/hubs/SecurityHub";
+import CasesHub from "./pages/admin/hubs/CasesHub";
+import AnalyticsHub from "./pages/admin/hubs/AnalyticsHub";
+import SystemHub from "./pages/admin/hubs/SystemHub";
 
 const queryClient = new QueryClient();
 
@@ -100,6 +61,66 @@ const RouteSeo = () => {
   const config = routeSeoMap[location.pathname] || { pageKey: "notfound", title: "Gallium", description: "Gallium website", path: location.pathname };
   return <PageSeo {...config} />;
 };
+
+// Legacy admin routes → consolidated hubs (with optional ?tab=...)
+const legacyRedirects: Array<[string, string]> = [
+  ["/admin/uptime",                "/admin/monitoring?tab=uptime"],
+  ["/admin/uptime-history",        "/admin/monitoring?tab=history"],
+  ["/admin/bot-status",            "/admin/monitoring?tab=bot"],
+  ["/admin/incidents",             "/admin/cases?tab=incidents"],
+  ["/admin/error-log",             "/admin/monitoring?tab=errors"],
+  ["/admin/status-badge",          "/admin/monitoring?tab=badge"],
+  ["/admin/api-health",            "/admin/monitoring?tab=uptime"],
+  ["/admin/external-health",       "/admin/monitoring?tab=uptime"],
+
+  ["/admin/hero",                  "/admin/content?tab=hero"],
+  ["/admin/commands",              "/admin/content?tab=commands"],
+  ["/admin/changelog",             "/admin/content?tab=changelog"],
+  ["/admin/blog",                  "/admin/content?tab=blog"],
+  ["/admin/faq",                   "/admin/content?tab=faq"],
+  ["/admin/announcement",          "/admin/content?tab=announcement"],
+  ["/admin/team",                  "/admin/content?tab=team"],
+  ["/admin/logo",                  "/admin/content?tab=logo"],
+  ["/admin/feature-flags",         "/admin/content?tab=flags"],
+
+  ["/admin/theme",                 "/admin/appearance?tab=theme"],
+  ["/admin/seo",                   "/admin/appearance?tab=seo"],
+  ["/admin/nav-links",             "/admin/appearance?tab=nav"],
+  ["/admin/footer",                "/admin/appearance?tab=footer"],
+  ["/admin/social-links",          "/admin/appearance?tab=social"],
+  ["/admin/privacy-links",         "/admin/appearance?tab=privacy"],
+  ["/admin/custom-css",            "/admin/appearance?tab=css"],
+
+  ["/admin/discord-webhook",       "/admin/comms?tab=discord"],
+  ["/admin/webhook-notifications", "/admin/comms?tab=routing"],
+  ["/admin/webhook-tester",        "/admin/comms?tab=tester"],
+  ["/admin/notifications",         "/admin/comms?tab=notifications"],
+  ["/admin/subscribers",           "/admin/comms?tab=subs"],
+  ["/admin/daily-report",          "/admin/comms?tab=daily"],
+  ["/admin/weekly-digest",         "/admin/comms?tab=weekly"],
+
+  ["/admin/activity-log",          "/admin/security?tab=activity"],
+  ["/admin/sessions",              "/admin/security?tab=sessions"],
+  ["/admin/login-history",         "/admin/security?tab=logins"],
+  ["/admin/2fa",                   "/admin/security?tab=2fa"],
+  ["/admin/password",              "/admin/security?tab=password"],
+  ["/admin/api-keys",              "/admin/security?tab=api-keys"],
+  ["/admin/confirm-settings",      "/admin/security?tab=confirms"],
+
+  ["/admin/case-search",           "/admin/cases?tab=search"],
+  ["/admin/audit-export",          "/admin/cases?tab=audit"],
+  ["/admin/maintenance",           "/admin/cases?tab=maintenance-mode"],
+  ["/admin/maintenance-windows",   "/admin/cases?tab=maintenance"],
+
+  ["/admin/page-views",            "/admin/analytics?tab=views"],
+  ["/admin/visitors",              "/admin/analytics?tab=visitors"],
+  ["/admin/stats",                 "/admin/analytics?tab=stats"],
+
+  ["/admin/backup",                "/admin/system?tab=backup"],
+  ["/admin/export",                "/admin/system?tab=export"],
+  ["/admin/cron-jobs",             "/admin/system?tab=cron"],
+  ["/admin/retention",             "/admin/system?tab=retention"],
+];
 
 const AppLayout = () => {
   const location = useLocation();
@@ -127,57 +148,23 @@ const AppLayout = () => {
           <Route path="/status" element={<StatusPage />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/case/:code" element={<CasePage />} />
+
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/commands" element={<AdminCommands />} />
-          <Route path="/admin/uptime" element={<AdminUptime />} />
-          <Route path="/admin/bot-status" element={<AdminBotStatus />} />
-          <Route path="/admin/stats" element={<AdminStats />} />
-          <Route path="/admin/feature-flags" element={<AdminFeatureFlags />} />
-          <Route path="/admin/hero" element={<AdminHero />} />
-          <Route path="/admin/faq" element={<AdminFaq />} />
-          <Route path="/admin/announcement" element={<AdminAnnouncement />} />
-          <Route path="/admin/changelog" element={<AdminChangelog />} />
-          <Route path="/admin/team" element={<AdminTeam />} />
-          <Route path="/admin/theme" element={<AdminTheme />} />
-          <Route path="/admin/seo" element={<AdminSeo />} />
-          <Route path="/admin/social-links" element={<AdminSocialLinks />} />
-          <Route path="/admin/footer" element={<AdminFooter />} />
-          <Route path="/admin/nav-links" element={<AdminNavLinks />} />
-          <Route path="/admin/privacy-links" element={<AdminPrivacyLinks />} />
-          <Route path="/admin/page-views" element={<AdminPageViews />} />
-          <Route path="/admin/uptime-history" element={<AdminUptimeHistory />} />
-          <Route path="/admin/api-health" element={<AdminApiHealth />} />
-          <Route path="/admin/error-log" element={<AdminErrorLog />} />
-          <Route path="/admin/visitors" element={<AdminVisitors />} />
-          <Route path="/admin/activity-log" element={<AdminActivityLog />} />
-          <Route path="/admin/sessions" element={<AdminSessions />} />
-          <Route path="/admin/2fa" element={<Admin2fa />} />
-          <Route path="/admin/password" element={<AdminPassword />} />
-          <Route path="/admin/login-history" element={<AdminLoginHistory />} />
-          <Route path="/admin/discord-webhook" element={<AdminDiscordWebhook />} />
-          <Route path="/admin/notifications" element={<AdminNotifications />} />
-          <Route path="/admin/maintenance" element={<AdminMaintenance />} />
-          <Route path="/admin/api-keys" element={<AdminApiKeys />} />
-          <Route path="/admin/export" element={<AdminExport />} />
-          <Route path="/admin/backup" element={<AdminBackup />} />
-          <Route path="/admin/custom-css" element={<AdminCustomCss />} />
-          <Route path="/admin/logo" element={<AdminLogo />} />
-          <Route path="/admin/webhook-notifications" element={<AdminWebhookNotifications />} />
-          <Route path="/admin/incidents" element={<AdminIncidents />} />
-          <Route path="/admin/maintenance-windows" element={<AdminMaintenanceWindows />} />
-          <Route path="/admin/blog" element={<AdminBlog />} />
-          <Route path="/admin/subscribers" element={<AdminSubscribers />} />
-          <Route path="/admin/confirm-settings" element={<AdminConfirmSettings />} />
-          <Route path="/admin/external-health" element={<AdminExternalHealth />} />
-          <Route path="/admin/cron-jobs" element={<AdminCronJobs />} />
-          <Route path="/admin/case-search" element={<AdminCaseSearch />} />
-          <Route path="/admin/daily-report" element={<AdminDailyReport />} />
-          <Route path="/admin/audit-export" element={<AdminAuditExport />} />
-          <Route path="/admin/retention" element={<AdminRetention />} />
-          <Route path="/admin/status-badge" element={<AdminStatusBadge />} />
-          <Route path="/admin/weekly-digest" element={<AdminWeeklyDigest />} />
-          <Route path="/admin/webhook-tester" element={<AdminWebhookTester />} />
+
+          <Route path="/admin/monitoring" element={<MonitoringHub />} />
+          <Route path="/admin/content" element={<ContentHub />} />
+          <Route path="/admin/appearance" element={<AppearanceHub />} />
+          <Route path="/admin/comms" element={<CommsHub />} />
+          <Route path="/admin/security" element={<SecurityHub />} />
+          <Route path="/admin/cases" element={<CasesHub />} />
+          <Route path="/admin/analytics" element={<AnalyticsHub />} />
+          <Route path="/admin/system" element={<SystemHub />} />
+
+          {legacyRedirects.map(([from, to]) => (
+            <Route key={from} path={from} element={<Navigate to={to} replace />} />
+          ))}
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>

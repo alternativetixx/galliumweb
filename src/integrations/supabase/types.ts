@@ -680,6 +680,7 @@ export type Database = {
           minute_local: number
           timezone: string
           updated_at: string
+          weekday: number
         }
         Insert: {
           created_at?: string
@@ -691,6 +692,7 @@ export type Database = {
           minute_local?: number
           timezone?: string
           updated_at?: string
+          weekday?: number
         }
         Update: {
           created_at?: string
@@ -702,6 +704,7 @@ export type Database = {
           minute_local?: number
           timezone?: string
           updated_at?: string
+          weekday?: number
         }
         Relationships: []
       }
