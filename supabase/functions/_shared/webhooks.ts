@@ -1,4 +1,25 @@
-export async function sendWebhooks(supabase: any, eventType: string, embed: any) {
+// Canonical event types:
+// - bot_status_change : online/offline/recovery (Status webhook)
+// - error_logged      : errors + incidents      (Errors/Incidents webhook)
+// - daily_report      : daily + weekly summaries (Reports webhook)
+// - new_command       : new/removed commands + changelog (Changelog webhook)
+const ALIAS: Record<string, string> = {
+  // legacy → canonical
+  error_alerts: "error_logged",
+  incident: "error_logged",
+  incident_logged: "error_logged",
+  weekly_digest: "daily_report",
+  changelog_published: "new_command",
+  new_command_added: "new_command",
+  command_removed: "new_command",
+};
+
+export function canonicalEvent(t: string) {
+  return ALIAS[t] || t;
+}
+
+export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: any) {
+  const eventType = canonicalEvent(eventTypeRaw);
   try {
     const [{ data: urlSetting }, { data: enabledSetting }] = await Promise.all([
       supabase.from("site_settings").select("value").eq("key", "webhook_notification_urls").maybeSingle(),
@@ -13,7 +34,8 @@ export async function sendWebhooks(supabase: any, eventType: string, embed: any)
 
     const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
     for (const wh of webhooks || []) {
-      if (wh.event_type === eventType || wh.event_type === "general") urls.push(wh.webhook_url);
+      const whEvent = canonicalEvent(wh.event_type || "general");
+      if (whEvent === eventType || whEvent === "general") urls.push(wh.webhook_url);
     }
 
     const unique = [...new Set(urls)].filter(Boolean);
