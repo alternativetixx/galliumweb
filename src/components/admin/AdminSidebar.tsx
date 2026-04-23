@@ -1,105 +1,21 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Terminal, Activity, ToggleLeft, Settings, FileText,
-  MessageSquare, Megaphone, Clock, Users, Flag, BarChart3, Shield,
-  Key, Download, Code, Webhook, Bell, Wrench, LogOut, ChevronLeft, ChevronRight,
-  Globe, Link2, Navigation, Type, Search as SearchIcon, Image, BellRing, Bot,
-  AlertTriangle, Newspaper, Mail, ShieldCheck, CalendarClock, Trash2, BadgeCheck
+  LayoutDashboard, Activity, FileText, Settings, Shield, Bell, Database,
+  AlertTriangle, BarChart3, LogOut, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 
-const sections = [
-  {
-    title: "Bot Management",
-    items: [
-      { to: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-      { to: "/admin/commands", icon: Terminal, label: "Commands" },
-      { to: "/admin/uptime", icon: Activity, label: "Uptime" },
-      { to: "/admin/bot-status", icon: ToggleLeft, label: "Bot Status" },
-      { to: "/admin/stats", icon: BarChart3, label: "Server Stats" },
-      { to: "/admin/feature-flags", icon: Flag, label: "Feature Flags" },
-      { to: "/admin/incidents", icon: AlertTriangle, label: "Incidents" },
-      { to: "/admin/maintenance-windows", icon: CalendarClock, label: "Maintenance Plan" },
-      { to: "/admin/case-search", icon: SearchIcon, label: "Case Search" },
-      { to: "/admin/daily-report", icon: Mail, label: "Daily Report" },
-      { to: "/admin/weekly-digest", icon: CalendarClock, label: "Weekly Digest" },
-    ],
-  },
-  {
-    title: "Content",
-    items: [
-      { to: "/admin/hero", icon: Type, label: "Hero Editor" },
-      { to: "/admin/faq", icon: FileText, label: "FAQ Manager" },
-      { to: "/admin/announcement", icon: Megaphone, label: "Announcement" },
-      { to: "/admin/changelog", icon: Clock, label: "Changelog" },
-      { to: "/admin/team", icon: Users, label: "Team Members" },
-      { to: "/admin/logo", icon: Image, label: "Logo" },
-      { to: "/admin/blog", icon: Newspaper, label: "Blog / News" },
-    ],
-  },
-  {
-    title: "Site Settings",
-    items: [
-      { to: "/admin/theme", icon: Settings, label: "Theme" },
-      { to: "/admin/seo", icon: SearchIcon, label: "SEO" },
-      { to: "/admin/social-links", icon: Link2, label: "Social Links" },
-      { to: "/admin/footer", icon: Globe, label: "Footer" },
-      { to: "/admin/nav-links", icon: Navigation, label: "Nav Links" },
-      { to: "/admin/privacy-links", icon: Shield, label: "Privacy/TOS Links" },
-    ],
-  },
-  {
-    title: "Analytics",
-    items: [
-      { to: "/admin/page-views", icon: BarChart3, label: "Page Views" },
-      { to: "/admin/uptime-history", icon: Activity, label: "Uptime History" },
-      { to: "/admin/api-health", icon: Bot, label: "API Health" },
-      { to: "/admin/external-health", icon: Globe, label: "External Health" },
-      { to: "/admin/error-log", icon: FileText, label: "Error Log" },
-      { to: "/admin/visitors", icon: Users, label: "Visitors" },
-    ],
-  },
-  {
-    title: "Security",
-    items: [
-      { to: "/admin/activity-log", icon: Shield, label: "Activity Log" },
-      { to: "/admin/sessions", icon: Key, label: "Sessions" },
-      { to: "/admin/2fa", icon: Shield, label: "2FA Setup" },
-      { to: "/admin/password", icon: Key, label: "Password" },
-      { to: "/admin/login-history", icon: Clock, label: "Login History" },
-    ],
-  },
-  {
-    title: "Communication",
-    items: [
-      { to: "/admin/discord-webhook", icon: Webhook, label: "Discord Webhook" },
-      { to: "/admin/webhook-notifications", icon: BellRing, label: "Webhook Alerts" },
-      { to: "/admin/webhook-tester", icon: Webhook, label: "Webhook Tester" },
-      { to: "/admin/notifications", icon: Bell, label: "Notifications" },
-      { to: "/admin/maintenance", icon: Wrench, label: "Maintenance" },
-      { to: "/admin/subscribers", icon: Mail, label: "Subscribers" },
-    ],
-  },
-  {
-    title: "Preferences",
-    items: [
-      { to: "/admin/confirm-settings", icon: ShieldCheck, label: "Confirmations" },
-    ],
-  },
-  {
-    title: "Advanced",
-    items: [
-      { to: "/admin/api-keys", icon: Key, label: "API Keys" },
-      { to: "/admin/export", icon: Download, label: "Data Export" },
-      { to: "/admin/audit-export", icon: Download, label: "Audit Export" },
-      { to: "/admin/backup", icon: Download, label: "Backup/Restore" },
-      { to: "/admin/custom-css", icon: Code, label: "Custom CSS" },
-      { to: "/admin/cron-jobs", icon: Clock, label: "Cron Jobs" },
-      { to: "/admin/retention", icon: Trash2, label: "Data Retention" },
-      { to: "/admin/status-badge", icon: BadgeCheck, label: "Status Badge" },
-    ],
-  },
+const items = [
+  { to: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/admin/monitoring", icon: Activity, label: "Monitoring" },
+  { to: "/admin/cases", icon: AlertTriangle, label: "Cases & Incidents" },
+  { to: "/admin/content", icon: FileText, label: "Content" },
+  { to: "/admin/appearance", icon: Settings, label: "Appearance & SEO" },
+  { to: "/admin/comms", icon: Bell, label: "Communication" },
+  { to: "/admin/security", icon: Shield, label: "Security" },
+  { to: "/admin/analytics", icon: BarChart3, label: "Analytics" },
+  { to: "/admin/system", icon: Database, label: "System" },
 ];
 
 const AdminSidebar = () => {
@@ -124,37 +40,33 @@ const AdminSidebar = () => {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">
-        {sections.map((section) => (
-          <div key={section.title} className="mb-2">
-            {!collapsed && (
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-bold px-4 py-1">
-                {section.title}
-              </p>
-            )}
-            {section.items.map((item) => {
-              const active = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`flex items-center gap-3 px-4 py-1.5 mx-2 rounded-lg text-xs font-medium transition-all ${
-                    active
-                      ? "bg-primary/10 text-primary border border-primary/20"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-                  }`}
-                  title={collapsed ? item.label : undefined}
-                >
-                  <item.icon size={14} />
-                  {!collapsed && <span>{item.label}</span>}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+      <div className="flex-1 overflow-y-auto py-3 scrollbar-thin">
+        {items.map((item) => {
+          const active = location.pathname === item.to || location.pathname.startsWith(item.to + "/");
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex items-center gap-3 px-4 py-2 mx-2 rounded-lg text-xs font-medium transition-all ${
+                active
+                  ? "bg-primary/10 text-primary border border-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+              }`}
+              title={collapsed ? item.label : undefined}
+            >
+              <item.icon size={14} />
+              {!collapsed && <span>{item.label}</span>}
+            </Link>
+          );
+        })}
       </div>
 
       <div className="p-3 border-t border-border/30">
+        {!collapsed && (
+          <p className="text-[9px] uppercase tracking-wider text-muted-foreground/40 px-1 mb-2">
+            Press ⌘K to jump anywhere
+          </p>
+        )}
         <button
           onClick={logout}
           className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-destructive hover:bg-destructive/10 transition-all w-full"
