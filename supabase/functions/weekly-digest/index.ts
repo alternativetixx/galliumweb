@@ -11,6 +11,38 @@ const fmtDur = (s: number) => s < 3600 ? `${Math.round(s/60)}m` : `${(s/3600).to
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  let body: any = {};
+  try { body = await req.json(); } catch { /* */ }
+  const manual = body.manual === true || body.force === true;
+
+  // Self-gating from report_settings (key=weekly_digest)
+  const { data: settings } = await supabase.from("report_settings").select("*").eq("key", "weekly_digest").maybeSingle();
+  const cfg = settings || { enabled: true, hour_local: 9, minute_local: 0, timezone: "UTC", weekday: 1 };
+
+  if (!manual) {
+    if (!cfg.enabled) return new Response(JSON.stringify({ skipped: "disabled" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const now = new Date();
+    let h = 0, m = 0, wd = 0;
+    try {
+      const fmt = new Intl.DateTimeFormat("en-US", { timeZone: cfg.timezone, hour12: false, hour: "2-digit", minute: "2-digit", weekday: "short" });
+      const parts = fmt.formatToParts(now);
+      h = parseInt(parts.find(p => p.type === "hour")?.value || "0");
+      m = parseInt(parts.find(p => p.type === "minute")?.value || "0");
+      const wmap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      wd = wmap[parts.find(p => p.type === "weekday")?.value || "Mon"] ?? 1;
+    } catch { /* */ }
+    const targetWd = (cfg as any).weekday ?? 1;
+    if (wd !== targetWd) return new Response(JSON.stringify({ skipped: "wrong_weekday", wd, targetWd }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const target = cfg.hour_local * 60 + cfg.minute_local;
+    const cur = h * 60 + m;
+    if (Math.abs(cur - target) > 5) return new Response(JSON.stringify({ skipped: "not_time", cur, target }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (cfg.last_run_at) {
+      const ageH = (Date.now() - new Date(cfg.last_run_at).getTime()) / 3.6e6;
+      if (ageH < 24 * 6) return new Response(JSON.stringify({ skipped: "already_ran" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  }
+
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
 
   const [{ data: incidents, count: incCount }, { data: uptime }, { count: errCount }, { count: subCount }, { data: changelogs }] = await Promise.all([
@@ -46,6 +78,12 @@ Deno.serve(async (req) => {
     ],
     timestamp: new Date().toISOString(),
   });
+
+  if (settings?.id) {
+    await supabase.from("report_settings").update({ last_run_at: new Date().toISOString() }).eq("id", settings.id);
+  } else {
+    await supabase.from("report_settings").insert({ key: "weekly_digest", enabled: true, hour_local: cfg.hour_local, minute_local: cfg.minute_local, timezone: cfg.timezone, last_run_at: new Date().toISOString() });
+  }
 
   return new Response(JSON.stringify({ ok: true, case_code: code }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 });
