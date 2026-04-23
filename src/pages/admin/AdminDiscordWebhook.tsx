@@ -8,7 +8,14 @@ import { Plus, Trash2, Send } from "lucide-react";
 
 interface Webhook { id: string; name: string; webhook_url: string; event_type: string; }
 
-const EVENT_TYPES = ["general", "bot_status_change", "daily_report", "error_alerts", "new_command_added"];
+const EVENT_TYPES = ["general", "bot_status_change", "error_logged", "daily_report", "new_command"];
+const EVENT_LABEL: Record<string, string> = {
+  general: "All events",
+  bot_status_change: "Status (online/offline)",
+  error_logged: "Errors & incidents",
+  daily_report: "Reports (daily/weekly)",
+  new_command: "Commands & changelog",
+};
 
 const AdminDiscordWebhook = () => {
   const [webhooks, setWebhooks] = useState<Webhook[]>([]);
@@ -64,7 +71,7 @@ const AdminDiscordWebhook = () => {
           <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name" className="bg-muted/50" />
           <Input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="Webhook URL" className="bg-muted/50 md:col-span-2" />
           <select value={newEventType} onChange={(e) => setNewEventType(e.target.value)} className="rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm text-foreground">
-            {EVENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            {EVENT_TYPES.map(t => <option key={t} value={t}>{EVENT_LABEL[t] || t}</option>)}
           </select>
         </div>
         <Button onClick={addWebhook} size="sm"><Plus size={14} /> Add webhook</Button>
@@ -73,7 +80,7 @@ const AdminDiscordWebhook = () => {
             <div key={w.id} className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
               <div className="flex items-center gap-3 text-sm">
                 <span className="text-foreground font-medium">{w.name}</span>
-                <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs">{w.event_type || "general"}</span>
+                <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs">{EVENT_LABEL[w.event_type || "general"] || w.event_type}</span>
               </div>
               <Button variant="ghost" size="icon" onClick={() => removeWebhook(w.id)} className="h-7 w-7 text-destructive"><Trash2 size={12} /></Button>
             </div>
@@ -85,7 +92,7 @@ const AdminDiscordWebhook = () => {
         <h3 className="text-sm font-semibold text-foreground">Send Test Message</h3>
         <select value={selectedWebhook} onChange={(e) => setSelectedWebhook(e.target.value)} className="w-full rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm text-foreground">
           <option value="">Select webhook...</option>
-          {webhooks.map(w => <option key={w.id} value={w.id}>{w.name} ({w.event_type})</option>)}
+          {webhooks.map(w => <option key={w.id} value={w.id}>{w.name} — {EVENT_LABEL[w.event_type || "general"] || w.event_type}</option>)}
         </select>
         <div className="flex gap-2">
           <Button variant={messageMode === "simple" ? "default" : "outline"} size="sm" onClick={() => setMessageMode("simple")}>Simple / Embed</Button>
