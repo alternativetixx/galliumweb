@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Send, Save, CalendarRange, Loader2 } from "lucide-react";
+import { Send, Save, CalendarRange, Loader2, CalendarClock } from "lucide-react";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -14,6 +15,7 @@ const AdminWeeklyDigest = () => {
   const [s, setS] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<any>(null);
+  const [confirmSend, setConfirmSend] = useState(false);
 
   const load = async () => {
     const { data } = await supabase.from("report_settings").select("*").eq("key", "weekly_digest").maybeSingle();
@@ -33,6 +35,7 @@ const AdminWeeklyDigest = () => {
   };
 
   const sendNow = async () => {
+    setConfirmSend(false);
     setBusy(true);
     try {
       const { data, error } = await supabase.functions.invoke("weekly-digest", { body: { manual: true } });
@@ -99,15 +102,24 @@ const AdminWeeklyDigest = () => {
         </div>
         {s.last_run_at && <p className="text-xs text-muted-foreground">Last sent: {new Date(s.last_run_at).toLocaleString()}</p>}
 
+        <div className="rounded-md border border-border/40 p-3 text-xs flex items-center gap-1.5 text-muted-foreground">
+          <CalendarClock size={12} /> Next run will dispatch via the cron-driven self-gating function (poll every minute).
+        </div>
+
         <div className="flex gap-2 pt-2">
           <Button onClick={save} disabled={busy} size="sm"><Save size={14} className="mr-1" /> Save</Button>
-          <Button onClick={sendNow} disabled={busy} size="sm" variant="outline">
+          <Button onClick={() => setConfirmSend(true)} disabled={busy} size="sm" variant="outline">
             {busy ? <Loader2 size={14} className="mr-1 animate-spin" /> : <Send size={14} className="mr-1" />}
             Send digest now
           </Button>
         </div>
         {last && <pre className="mt-2 text-xs bg-muted/40 rounded p-3 overflow-auto text-muted-foreground">{JSON.stringify(last, null, 2)}</pre>}
       </div>
+
+      <ConfirmDialog open={confirmSend} onOpenChange={setConfirmSend}
+        title="Send weekly digest now?"
+        description="This fires a webhook to the Reports channel immediately."
+        onConfirm={sendNow} />
     </AdminLayout>
   );
 };
