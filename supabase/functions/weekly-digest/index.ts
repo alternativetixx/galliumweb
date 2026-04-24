@@ -45,11 +45,10 @@ Deno.serve(async (req) => {
 
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
 
-  const [{ data: incidents, count: incCount }, { data: uptime }, { count: errCount }, { count: subCount }, { data: changelogs }] = await Promise.all([
+  const [{ data: incidents, count: incCount }, { data: uptime }, { count: errCount }, { data: changelogs }] = await Promise.all([
     supabase.from("downtime_incidents").select("duration_seconds", { count: "exact" }).gte("started_at", since),
     supabase.from("uptime_records").select("status").gte("checked_at", since),
     supabase.from("error_logs").select("*", { count: "exact", head: true }).gte("created_at", since),
-    supabase.from("status_subscribers").select("*", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("changelog_entries").select("version, title").gte("release_date", since.slice(0, 10)).limit(5),
   ]);
 
@@ -72,7 +71,6 @@ Deno.serve(async (req) => {
       { name: "Incidents", value: `${incCount || 0}`, inline: true },
       { name: "Errors", value: `${errCount || 0}`, inline: true },
       { name: "Downtime", value: fmtDur(totalDown), inline: true },
-      { name: "New subscribers", value: `${subCount || 0}`, inline: true },
       { name: "Releases", value: (changelogs || []).map((c: any) => `v${c.version} ${c.title}`).join("\n") || "None", inline: false },
       { name: "Case ID", value: code, inline: true },
     ],
