@@ -21,16 +21,41 @@ export function canonicalEvent(t: string) {
 export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: any) {
   const eventType = canonicalEvent(eventTypeRaw);
   try {
-    const [{ data: urlSetting }, { data: enabledSetting }, { data: quietSetting }] = await Promise.all([
+    const [{ data: urlSetting }, { data: enabledSetting }, { data: quietSetting }, { data: killSetting }, { data: colorSetting }, { data: mentionSetting }, { data: rateSetting }] = await Promise.all([
       supabase.from("site_settings").select("value").eq("key", "webhook_notification_urls").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_notifications").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_quiet_hours").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "webhook_kill_switch").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "webhook_colors").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "webhook_mentions").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "webhook_rate_limits").maybeSingle(),
     ]);
+
+    // Global kill switch
+    if (killSetting?.value && (killSetting.value as any).enabled === true) {
+      await logSend(supabase, eventType, embed, 0, 0, "kill_switch");
+      return { sent: 0, total: 0, skipped: "kill_switch" };
+    }
+
     const urlsObj = (urlSetting?.value && typeof urlSetting.value === "object") ? urlSetting.value as Record<string, string> : {};
     const enabledObj = (enabledSetting?.value && typeof enabledSetting.value === "object") ? enabledSetting.value as Record<string, boolean> : {};
     if (enabledObj[eventType] === false) {
       await logSend(supabase, eventType, embed, 0, 0, "disabled");
       return { sent: 0, total: 0, skipped: "disabled" };
+    }
+
+    // Per-channel rate limiting (max sends per minute)
+    const rates = (rateSetting?.value && typeof rateSetting.value === "object") ? rateSetting.value as Record<string, number> : {};
+    const limit = rates[eventType];
+    if (limit && limit > 0) {
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { count: recentCount } = await supabase
+        .from("webhook_send_log").select("id", { count: "exact", head: true })
+        .eq("event_type", eventType).gte("created_at", since);
+      if ((recentCount || 0) >= limit) {
+        await logSend(supabase, eventType, embed, 0, 0, "rate_limited");
+        return { sent: 0, total: 0, skipped: "rate_limited" };
+      }
     }
 
     // Quiet hours: { enabled, start_hour, end_hour, timezone, allow_critical }
@@ -47,6 +72,14 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
         }
       } catch { /* */ }
     }
+
+    // Apply customizable color overrides
+    const colorMap = (colorSetting?.value && typeof colorSetting.value === "object") ? colorSetting.value as Record<string, number> : {};
+    if (colorMap[eventType]) embed = { ...embed, color: colorMap[eventType] };
+
+    // Build content (role mentions) for critical channels
+    const mentions = (mentionSetting?.value && typeof mentionSetting.value === "object") ? mentionSetting.value as Record<string, string> : {};
+    const content = mentions[eventType] || undefined;
 
     const urls: string[] = [];
     if (urlsObj[eventType]) urls.push(urlsObj[eventType]);
@@ -68,7 +101,7 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ embeds: [embed] }),
+            body: JSON.stringify(content ? { content, embeds: [embed], allowed_mentions: { parse: ["roles", "users"] } } : { embeds: [embed] }),
           });
           if (res.ok) { ok = true; break; }
           lastErr = `HTTP ${res.status}`;

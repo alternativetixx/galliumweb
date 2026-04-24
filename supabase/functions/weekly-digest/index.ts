@@ -45,12 +45,22 @@ Deno.serve(async (req) => {
 
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
 
-  const [{ data: incidents, count: incCount }, { data: uptime }, { count: errCount }, { data: changelogs }] = await Promise.all([
+  const [{ data: incidents, count: incCount }, { data: uptime }, { count: errCount }, { data: changelogs }, { data: topErrors }] = await Promise.all([
     supabase.from("downtime_incidents").select("duration_seconds", { count: "exact" }).gte("started_at", since),
     supabase.from("uptime_records").select("status").gte("checked_at", since),
     supabase.from("error_logs").select("*", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("changelog_entries").select("version, title").gte("release_date", since.slice(0, 10)).limit(5),
+    supabase.from("error_logs").select("error_message").gte("created_at", since).limit(500),
   ]);
+
+  // Build top-5 error leaderboard
+  const counts = new Map<string, number>();
+  for (const e of (topErrors || [])) {
+    const key = ((e as any).error_message || "").slice(0, 80);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const topText = top.length ? top.map(([m, c]) => `\`${c}×\` ${m}`).join("\n") : "None 🎉";
 
   const totalDown = (incidents || []).reduce((a, i: any) => a + (i.duration_seconds || 0), 0);
   const onlineCount = (uptime || []).filter((u: any) => u.status === "online").length;
@@ -72,6 +82,7 @@ Deno.serve(async (req) => {
       { name: "Errors", value: `${errCount || 0}`, inline: true },
       { name: "Downtime", value: fmtDur(totalDown), inline: true },
       { name: "Releases", value: (changelogs || []).map((c: any) => `v${c.version} ${c.title}`).join("\n") || "None", inline: false },
+      { name: "Top errors", value: topText, inline: false },
       { name: "Case ID", value: code, inline: true },
     ],
     timestamp: new Date().toISOString(),

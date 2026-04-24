@@ -48,12 +48,16 @@ Deno.serve(async (req) => {
   }
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const [{ count: incCount }, { data: incidents }, { data: uptime }, { count: errCount }] = await Promise.all([
+  const [{ count: incCount }, { data: incidents }, { data: uptime }, { count: errCount }, { data: sectionsCfg }] = await Promise.all([
     supabase.from("downtime_incidents").select("*", { count: "exact", head: true }).gte("started_at", since),
     supabase.from("downtime_incidents").select("duration_seconds, resolved").gte("started_at", since),
     supabase.from("uptime_records").select("status").gte("checked_at", since),
     supabase.from("error_logs").select("*", { count: "exact", head: true }).gte("created_at", since),
+    supabase.from("site_settings").select("value").eq("key", "daily_report_sections").maybeSingle(),
   ]);
+  const sections: any = (sectionsCfg && (sectionsCfg as any).value && typeof (sectionsCfg as any).value === "object")
+    ? (sectionsCfg as any).value
+    : { uptime: true, incidents: true, errors: true, downtime: true };
 
   const totalDown = (incidents || []).reduce((a, i: any) => a + (i.duration_seconds || 0), 0);
   const onlineCount = (uptime || []).filter((u: any) => u.status === "online").length;
@@ -69,17 +73,18 @@ Deno.serve(async (req) => {
     status: "closed",
   });
 
+  const fields: any[] = [];
+  if (sections.uptime !== false)    fields.push({ name: "Uptime",        value: `${uptimePct}%`,         inline: true });
+  if (sections.incidents !== false) fields.push({ name: "Incidents",     value: `${incCount || 0}`,      inline: true });
+  if (sections.errors !== false)    fields.push({ name: "Errors logged", value: `${errCount || 0}`,      inline: true });
+  if (sections.downtime !== false)  fields.push({ name: "Total downtime", value: fmtDur(totalDown),      inline: true });
+  fields.push({ name: "Case ID", value: caseCode, inline: true });
+
   await sendWebhooks(supabase, "daily_report", {
     title: "📊 Daily Status Report",
     description: `Last 24 hours summary for Gallium`,
     color: 0x9b87f5,
-    fields: [
-      { name: "Uptime", value: `${uptimePct}%`, inline: true },
-      { name: "Incidents", value: `${incCount || 0}`, inline: true },
-      { name: "Errors logged", value: `${errCount || 0}`, inline: true },
-      { name: "Total downtime", value: fmtDur(totalDown), inline: true },
-      { name: "Case ID", value: caseCode, inline: true },
-    ],
+    fields,
     timestamp: new Date().toISOString(),
   });
 
