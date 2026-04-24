@@ -95,7 +95,6 @@ const legacyRedirects: Array<[string, string]> = [
   ["/admin/webhook-notifications", "/admin/comms?tab=routing"],
   ["/admin/webhook-tester",        "/admin/comms?tab=tester"],
   ["/admin/notifications",         "/admin/comms?tab=notifications"],
-  ["/admin/subscribers",           "/admin/comms?tab=subs"],
   ["/admin/daily-report",          "/admin/comms?tab=daily"],
   ["/admin/weekly-digest",         "/admin/comms?tab=weekly"],
 

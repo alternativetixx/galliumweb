@@ -40,12 +40,18 @@ const AdminWebhookNotifications = () => {
     const url = urls[event];
     if (!url) { toast({ title: "Add a webhook URL first", variant: "destructive" }); return; }
     try {
-      const res = await fetch(url, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ embeds: [{ title: `🧪 Test: ${label}`, description: `Routing channel: \`${event}\``, color: 0x00d4ff, timestamp: new Date().toISOString() }] }),
-      });
-      toast({ title: res.ok ? "Test sent ✓" : `Failed: ${res.status}` });
-    } catch (e: any) { toast({ title: "Network error", description: e.message, variant: "destructive" }); }
+      const { data, error } = await supabase.functions.invoke("test-webhook", { body: { url, label, event } });
+      if (error) throw error;
+      if ((data as any)?.ok) toast({ title: "Test sent ✓", description: `Discord responded ${(data as any).status}` });
+      else toast({ title: "Failed", description: (data as any)?.error || `HTTP ${(data as any)?.status}`, variant: "destructive" });
+    } catch (e: any) { toast({ title: "Test failed", description: e.message, variant: "destructive" }); }
+  };
+
+  const copy = (event: string) => {
+    const url = urls[event];
+    if (!url) return;
+    navigator.clipboard.writeText(url);
+    toast({ title: "Webhook URL copied" });
   };
 
   return (
@@ -71,6 +77,7 @@ const AdminWebhookNotifications = () => {
                 placeholder="https://discord.com/api/webhooks/..."
                 className="bg-muted/50 text-xs"
               />
+              <Button size="sm" variant="outline" onClick={() => copy(ev.key)} disabled={!urls[ev.key]}>Copy</Button>
               <Button size="sm" variant="outline" onClick={() => test(ev.key, ev.label)}>Test</Button>
             </div>
           </div>

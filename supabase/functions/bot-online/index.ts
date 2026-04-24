@@ -75,12 +75,6 @@ Deno.serve(async (req) => {
         timestamp: new Date().toISOString(),
       });
       await supabase.from("event_cases").update({ webhook_sent: true, webhook_sent_at: new Date().toISOString() }).eq("id", recovery.data?.id);
-
-      try {
-        await supabase.functions.invoke("notify-status-change", {
-          body: { event: "online", bot_name: bot.bot_name || "Gallium", case_code: caseCode },
-        });
-      } catch { /* */ }
     }
 
     return new Response(JSON.stringify({ status: "ok", timestamp: new Date().toISOString(), bot_name: bot.bot_name }), {

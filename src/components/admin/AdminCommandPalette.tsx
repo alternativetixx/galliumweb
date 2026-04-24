@@ -55,7 +55,8 @@ const items = [
   { group: "Communication", to: "/admin/comms?tab=tester", label: "Webhook tester", icon: Send },
   { group: "Communication", to: "/admin/comms?tab=daily", label: "Daily report", icon: Mail },
   { group: "Communication", to: "/admin/comms?tab=weekly", label: "Weekly digest", icon: CalendarClock },
-  { group: "Communication", to: "/admin/comms?tab=subs", label: "Subscribers", icon: Mail },
+  { group: "Communication", to: "/admin/comms?tab=history", label: "Send history", icon: Mail },
+  { group: "Communication", to: "/admin/comms?tab=quiet", label: "Quiet hours", icon: Bell },
   { group: "Communication", to: "/admin/comms?tab=notifications", label: "Notifications", icon: Bell },
 
   { group: "Security", to: "/admin/security?tab=activity", label: "Activity log", icon: Shield },

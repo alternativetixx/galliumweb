@@ -37,17 +37,20 @@ const AdminDailyReport = () => {
       toast.success(`Report sent · case ${data?.case_code || ""}`);
     } catch (e: any) { toast.error(e.message || "Failed"); }
     setBusy(false);
+    load();
   };
 
   if (!s) return <AdminLayout><div className="glass rounded-xl p-6">Loading...</div></AdminLayout>;
 
   const tzOptions = ["UTC", "America/New_York", "America/Los_Angeles", "America/Chicago", "Europe/London", "Europe/Berlin", "Europe/Paris", "Asia/Kathmandu", "Asia/Kolkata", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney", Intl.DateTimeFormat().resolvedOptions().timeZone];
   const uniqueTz = Array.from(new Set(tzOptions));
+  const hh = String(s.hour_local).padStart(2, "0");
+  const mm = String(s.minute_local).padStart(2, "0");
 
   return (
     <AdminLayout>
       <h1 className="text-2xl font-bold text-foreground mb-2">Daily Report</h1>
-      <p className="text-sm text-muted-foreground mb-6">Sends a daily summary (uptime, incidents, errors) to the configured Discord webhook.</p>
+      <p className="text-sm text-muted-foreground mb-6">Sends a 24-hour summary (uptime, incidents, errors) to the <span className="text-primary">Reports</span> webhook.</p>
 
       <div className="glass rounded-xl p-6 space-y-4 max-w-xl">
         <div className="flex items-center justify-between">
@@ -69,6 +72,9 @@ const AdminDailyReport = () => {
           </select>
         </div>
         {s.last_run_at && <p className="text-xs text-muted-foreground">Last sent: {new Date(s.last_run_at).toLocaleString()}</p>}
+        <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-foreground">
+          Will send daily at <span className="font-semibold text-primary">{hh}:{mm}</span> ({s.timezone}).
+        </div>
         <div className="flex gap-2 pt-2">
           <Button onClick={save} disabled={busy} size="sm"><Save size={14} className="mr-1" /> Save</Button>
           <Button onClick={sendNow} disabled={busy} size="sm" variant="outline"><Send size={14} className="mr-1" /> Send now</Button>

@@ -732,27 +732,6 @@ export type Database = {
         }
         Relationships: []
       }
-      status_subscribers: {
-        Row: {
-          created_at: string
-          email: string
-          id: string
-          verified: boolean
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          verified?: boolean
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          verified?: boolean
-        }
-        Relationships: []
-      }
       team_members: {
         Row: {
           avatar_url: string | null
@@ -823,6 +802,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      webhook_send_log: {
+        Row: {
+          created_at: string
+          destinations: number
+          details: Json | null
+          embed_title: string | null
+          event_type: string
+          failed: number
+          id: string
+          succeeded: number
+        }
+        Insert: {
+          created_at?: string
+          destinations?: number
+          details?: Json | null
+          embed_title?: string | null
+          event_type: string
+          failed?: number
+          id?: string
+          succeeded?: number
+        }
+        Update: {
+          created_at?: string
+          destinations?: number
+          details?: Json | null
+          embed_title?: string | null
+          event_type?: string
+          failed?: number
+          id?: string
+          succeeded?: number
+        }
+        Relationships: []
       }
     }
     Views: {

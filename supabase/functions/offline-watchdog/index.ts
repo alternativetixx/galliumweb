@@ -63,12 +63,6 @@ Deno.serve(async (req) => {
 
     await supabase.from("event_cases").update({ webhook_sent: true, webhook_sent_at: new Date().toISOString() }).eq("id", caseRow.data?.id);
 
-    try {
-      await supabase.functions.invoke("notify-status-change", {
-        body: { event: "offline", bot_name: bot.bot_name || "Gallium", case_code: caseCode },
-      });
-    } catch { /* */ }
-
     flagged.push({ bot_id: bot.bot_id, case_code: caseCode });
   }
 

@@ -48,10 +48,6 @@ Deno.serve(async (req) => {
     });
     await supabase.from("event_cases").update({ webhook_sent: true, webhook_sent_at: new Date().toISOString() }).eq("id", caseRow.data?.id);
 
-    try {
-      await supabase.functions.invoke("notify-status-change", { body: { event: "offline", bot_name: bot.bot_name || "Gallium", case_code: caseCode } });
-    } catch { /* */ }
-
     return new Response(JSON.stringify({ status: "ok", case_code: caseCode }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: String(err) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
