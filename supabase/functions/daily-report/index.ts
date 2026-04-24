@@ -55,8 +55,9 @@ Deno.serve(async (req) => {
     supabase.from("error_logs").select("*", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("site_settings").select("value").eq("key", "daily_report_sections").maybeSingle(),
   ]);
-  const sec = (sectionsCfg?.data?.value || sectionsCfg?.value || { uptime: true, incidents: true, errors: true, downtime: true }) as any;
-  const sections = (sectionsCfg as any)?.value || { uptime: true, incidents: true, errors: true, downtime: true };
+  const sections: any = (sectionsCfg && (sectionsCfg as any).value && typeof (sectionsCfg as any).value === "object")
+    ? (sectionsCfg as any).value
+    : { uptime: true, incidents: true, errors: true, downtime: true };
 
   const totalDown = (incidents || []).reduce((a, i: any) => a + (i.duration_seconds || 0), 0);
   const onlineCount = (uptime || []).filter((u: any) => u.status === "online").length;
