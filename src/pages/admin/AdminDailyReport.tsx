@@ -50,19 +50,8 @@ const AdminDailyReport = () => {
     load();
   };
 
-  if (!s) return <AdminLayout><div className="glass rounded-xl p-6">Loading...</div></AdminLayout>;
-
-  const tzOptions = ["UTC", "America/New_York", "America/Los_Angeles", "America/Chicago", "Europe/London", "Europe/Berlin", "Europe/Paris", "Asia/Kathmandu", "Asia/Kolkata", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney", Intl.DateTimeFormat().resolvedOptions().timeZone];
-  const uniqueTz = Array.from(new Set(tzOptions));
-  const hh = String(s.hour_local).padStart(2, "0");
-  const mm = String(s.minute_local).padStart(2, "0");
-
-  // Server-tz current time + next 5 runs
-  const tzNow = (() => {
-    try { return new Intl.DateTimeFormat("en-GB", { timeZone: s.timezone, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now); }
-    catch { return now.toISOString().slice(11, 19); }
-  })();
   const nextRuns = useMemo(() => {
+    if (!s) return [];
     const out: Date[] = []; const probe = new Date();
     for (let day = 0; day < 14 && out.length < 5; day++) {
       const d = new Date(probe.getTime() + day * 24 * 3600 * 1000);
@@ -75,6 +64,18 @@ const AdminDailyReport = () => {
     }
     return out;
   }, [s, now]);
+
+  if (!s) return <AdminLayout><div className="glass rounded-xl p-6">Loading...</div></AdminLayout>;
+
+  const tzOptions = ["UTC", "America/New_York", "America/Los_Angeles", "America/Chicago", "Europe/London", "Europe/Berlin", "Europe/Paris", "Asia/Kathmandu", "Asia/Kolkata", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney", Intl.DateTimeFormat().resolvedOptions().timeZone];
+  const uniqueTz = Array.from(new Set(tzOptions));
+  const hh = String(s.hour_local).padStart(2, "0");
+  const mm = String(s.minute_local).padStart(2, "0");
+
+  const tzNow = (() => {
+    try { return new Intl.DateTimeFormat("en-GB", { timeZone: s.timezone, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now); }
+    catch { return now.toISOString().slice(11, 19); }
+  })();
 
   return (
     <AdminLayout>
