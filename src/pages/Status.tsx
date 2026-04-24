@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Activity, Clock, Bot, CheckCircle, XCircle, BarChart3, AlertTriangle, CalendarClock, Wifi, History, ChevronLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
-import StatusSubscribeForm from "@/components/StatusSubscribeForm";
 import StatusShareButtons from "@/components/StatusShareButtons";
 import SlaBreakdown from "@/components/SlaBreakdown";
 import { Button } from "@/components/ui/button";
@@ -123,7 +122,6 @@ const StatusPage = () => {
           </div>
         </motion.div>
 
-        <div className="mb-8"><StatusSubscribeForm /></div>
         <div className="mb-8"><RssCard /></div>
 
         {(!fullView || activeTab === "list") && chartData.length > 0 && (

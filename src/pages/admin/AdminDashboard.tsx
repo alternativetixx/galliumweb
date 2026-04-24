@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { BarChart3, Users, Terminal, Activity, AlertTriangle, Mail, Newspaper, Search, Send, Trash2, FileText } from "lucide-react";
+import { BarChart3, Users, Terminal, Activity, AlertTriangle, Newspaper, Search, Send, Trash2, FileText, Webhook, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const AdminDashboard = () => {
-  const [stats, setStats] = useState({ commands: 0, pageViews: 0, uptimeRecords: 0, faqs: 0, incidents: 0, subscribers: 0, posts: 0 });
+  const [stats, setStats] = useState({ commands: 0, pageViews: 0, uptimeRecords: 0, faqs: 0, incidents: 0, errors: 0, posts: 0 });
 
   const load = () => {
     Promise.all([
@@ -14,9 +14,9 @@ const AdminDashboard = () => {
       supabase.from("uptime_records").select("id", { count: "exact", head: true }),
       supabase.from("faq_entries").select("id", { count: "exact", head: true }),
       supabase.from("downtime_incidents").select("id", { count: "exact", head: true }),
-      supabase.from("status_subscribers").select("id", { count: "exact", head: true }),
+      supabase.from("error_logs").select("id", { count: "exact", head: true }),
       supabase.from("blog_posts").select("id", { count: "exact", head: true }),
-    ]).then(([cmds, views, uptime, faqs, inc, subs, posts]) => {
+    ]).then(([cmds, views, uptime, faqs, inc, errs, posts]) => {
       const totalViews = views.data?.reduce((s, r) => s + (r.view_count || 0), 0) || 0;
       setStats({
         commands: cmds.count || 0,
@@ -24,7 +24,7 @@ const AdminDashboard = () => {
         uptimeRecords: uptime.count || 0,
         faqs: faqs.count || 0,
         incidents: inc.count || 0,
-        subscribers: subs.count || 0,
+        errors: errs.count || 0,
         posts: posts.count || 0,
       });
     });
@@ -42,7 +42,7 @@ const AdminDashboard = () => {
     { icon: Activity, label: "Uptime Checks", value: stats.uptimeRecords, color: "text-secondary" },
     { icon: Users, label: "FAQ Entries", value: stats.faqs, color: "text-[hsl(var(--neon-pink))]" },
     { icon: AlertTriangle, label: "Incidents", value: stats.incidents, color: "text-destructive" },
-    { icon: Mail, label: "Subscribers", value: stats.subscribers, color: "text-primary" },
+    { icon: Webhook, label: "Errors logged", value: stats.errors, color: "text-primary" },
     { icon: Newspaper, label: "Blog posts", value: stats.posts, color: "text-secondary" },
   ];
 
