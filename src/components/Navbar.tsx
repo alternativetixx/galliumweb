@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
 import SoundToggle from "@/components/SoundToggle";
@@ -70,9 +70,9 @@ const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
-              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-muted/40 ${
                 location.pathname === link.to
-                  ? "text-primary"
+                  ? "text-primary text-glow"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -95,11 +95,11 @@ const Navbar = () => {
             href="https://discord.gg/gallium"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
+            className="px-5 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all flex items-center gap-1.5"
             whileHover={{ scale: 1.05, boxShadow: "0 0 20px hsl(187 100% 50% / 0.3)" }}
             whileTap={{ scale: 0.95 }}
           >
-            Add to Discord
+            Add to Discord <ExternalLink size={12} />
           </motion.a>
         </div>
 

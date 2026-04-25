@@ -130,6 +130,7 @@ const AppLayout = () => {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <RouteSeo />
       <CustomCssInjector />
       {!isAdmin && <ParticleField />}
@@ -140,6 +141,7 @@ const AppLayout = () => {
       {!isAdmin && <VisitorEnhancements />}
       {!isAdmin && <VisitorFeatures />}
       <PageTransition>
+        <main id="main-content">
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/commands" element={<Commands />} />
@@ -170,6 +172,7 @@ const AppLayout = () => {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </main>
       </PageTransition>
       {!isAdmin && <Footer />}
     </>
