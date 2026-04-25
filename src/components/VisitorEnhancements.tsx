@@ -91,11 +91,13 @@ const VisitorEnhancements = () => {
       if (e.key === "?" || (e.shiftKey && e.key === "/")) {
         e.preventDefault(); setHelpOpen(v => !v); return;
       }
-      if (e.shiftKey && (e.key === "C" || e.key === "c") && e.key === "C") {
+      if (e.shiftKey && e.key === "C") {
+        e.preventDefault();
         navigator.clipboard.writeText(window.location.href).then(() => toast.success("Link copied"));
         return;
       }
-      if (e.shiftKey && (e.key === "S" || e.key === "s") && e.key === "S") {
+      if (e.shiftKey && e.key === "S") {
+        e.preventDefault();
         setShareOpen(true); return;
       }
       // g + key combos
