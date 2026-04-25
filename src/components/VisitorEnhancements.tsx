@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Keyboard, Type, Contrast, Share2, X, ArrowUp, Wifi, WifiOff, Sparkles } from "lucide-react";
+import { Keyboard, Type, Contrast, Share2, X, ArrowUp, WifiOff, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
