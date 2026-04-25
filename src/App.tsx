@@ -14,6 +14,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import PageTransition from "./components/PageTransition";
 import PageSeo from "./components/PageSeo";
 import PublicCommandPalette from "./components/PublicCommandPalette";
+import VisitorEnhancements from "./components/VisitorEnhancements";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -135,6 +136,7 @@ const AppLayout = () => {
       {!isAdmin && <AnnouncementBanner />}
       {!isAdmin && <ScrollToTop />}
       {!isAdmin && <PublicCommandPalette />}
+      {!isAdmin && <VisitorEnhancements />}
       <PageTransition>
         <Routes>
           <Route path="/" element={<Index />} />
