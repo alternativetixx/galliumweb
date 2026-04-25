@@ -219,3 +219,32 @@
   .scrollbar-thin::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.3); border-radius: 2px; }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
 }
+
+/* ===== Visitor accessibility & print support ===== */
+@layer utilities {
+  /* High contrast: stronger text/border, darker bg */
+  .high-contrast {
+    --foreground: 0 0% 100%;
+    --muted-foreground: 0 0% 80%;
+    --border: 0 0% 50%;
+    --background: 0 0% 0%;
+  }
+  .high-contrast a, .high-contrast button { text-decoration-thickness: 2px; }
+
+  /* Reduced motion */
+  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-friendly */
+@media print {
+  nav, footer, [role="dialog"], .glass.fixed,
+  .fixed.bottom-4, .fixed.top-0.left-0.z-\[60\] { display: none !important; }
+  body { background: white !important; color: black !important; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+  a::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555; }
+}
