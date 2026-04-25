@@ -15,6 +15,7 @@ import PageTransition from "./components/PageTransition";
 import PageSeo from "./components/PageSeo";
 import PublicCommandPalette from "./components/PublicCommandPalette";
 import VisitorEnhancements from "./components/VisitorEnhancements";
+import VisitorFeatures from "./components/VisitorFeatures";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -129,6 +130,7 @@ const AppLayout = () => {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <RouteSeo />
       <CustomCssInjector />
       {!isAdmin && <ParticleField />}
@@ -137,7 +139,9 @@ const AppLayout = () => {
       {!isAdmin && <ScrollToTop />}
       {!isAdmin && <PublicCommandPalette />}
       {!isAdmin && <VisitorEnhancements />}
+      {!isAdmin && <VisitorFeatures />}
       <PageTransition>
+        <main id="main-content">
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/commands" element={<Commands />} />
@@ -168,6 +172,7 @@ const AppLayout = () => {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </main>
       </PageTransition>
       {!isAdmin && <Footer />}
     </>

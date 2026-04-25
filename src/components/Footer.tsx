@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MessageCircle, Heart, Code, Send, Video } from "lucide-react";
+import { MessageCircle, Heart, Code, Send, Video, ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import BotStatusBadge from "@/components/BotStatusBadge";
 
 const Footer = () => {
   const [social, setSocial] = useState<{ discord?: string; github?: string; twitter?: string; youtube?: string }>({});
@@ -30,6 +31,15 @@ const Footer = () => {
     <footer className="border-t border-border/30 mt-20 relative">
       <div className="neon-line" />
       <div className="container mx-auto px-4 py-16">
+        <div className="flex justify-end mb-6">
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="glass rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5 hover:bg-muted transition-colors"
+            aria-label="Back to top"
+          >
+            <ArrowUp size={12} /> Back to top
+          </button>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <div className="flex items-center gap-2.5 mb-4">
@@ -55,6 +65,9 @@ const Footer = () => {
                   <Icon size={16} />
                 </motion.a>
               ))}
+            </div>
+            <div className="mt-4">
+              <BotStatusBadge size="sm" />
             </div>
           </motion.div>
 

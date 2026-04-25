@@ -86,6 +86,7 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
     // fall back to discord_webhooks rows whose event_type matches (or "general").
     const urls: string[] = [];
     const routedUrl = urlsObj[eventType];
+    let usedFallback = false;
     if (routedUrl) {
       urls.push(routedUrl);
     } else {
@@ -117,6 +118,33 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
       }
       if (ok) sent++; else failures.push(lastErr);
     }
+
+    // Auto-fallback: if the routed URL failed permanently (404/410 = dead Discord webhook),
+    // try discord_webhooks rows so the message still gets through. This avoids
+    // silent drops when an admin-saved URL has been deleted on Discord's side.
+    if (routedUrl && sent === 0 && failures.some(f => /HTTP 40[0-9]|HTTP 410/.test(f))) {
+      const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
+      const fallbackUrls: string[] = [];
+      for (const wh of webhooks || []) {
+        const whEvent = canonicalEvent(wh.event_type || "general");
+        if ((whEvent === eventType || whEvent === "general") && wh.webhook_url !== routedUrl) {
+          fallbackUrls.push(wh.webhook_url);
+        }
+      }
+      const uniqueFb = [...new Set(fallbackUrls)].filter(Boolean);
+      for (const url of uniqueFb) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(content ? { content: `⚠️ (fallback) ${content || ""}`, embeds: [embed], allowed_mentions: { parse: ["roles", "users"] } } : { embeds: [embed] }),
+          });
+          if (res.ok) { sent++; usedFallback = true; }
+        } catch { /* */ }
+      }
+      if (usedFallback) failures.push("routed URL dead → fallback used");
+    }
+
     await logSend(supabase, eventType, embed, unique.length, sent, failures.length ? failures.join(", ") : null);
     return { sent, total: unique.length };
   } catch { return { sent: 0, total: 0 }; }

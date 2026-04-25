@@ -248,3 +248,113 @@
   * { box-shadow: none !important; text-shadow: none !important; }
   a::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555; }
 }
+
+/* ===== VisitorFeatures cursor trail + extras ===== */
+@layer utilities {
+  .vf-trail-dot {
+    position: fixed;
+    width: 6px; height: 6px;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.7);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    animation: vfTrailFade 0.7s ease-out forwards;
+    mix-blend-mode: screen;
+  }
+  @keyframes vfTrailFade {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    to   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  }
+
+  /* Smooth focus-visible ring for keyboard users */
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* Skip-to-content link (a11y enhancement) */
+  .skip-link {
+    position: fixed;
+    top: -40px;
+    left: 1rem;
+    padding: 0.5rem 1rem;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    z-index: 100;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Enhanced selection color */
+  ::selection {
+    background: hsl(var(--primary) / 0.35);
+    color: hsl(var(--foreground));
+    text-shadow: 0 0 8px hsl(var(--primary) / 0.6);
+  }
+
+  /* Subtle link underline animation (enhancement) */
+  .link-underline {
+    position: relative;
+    display: inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: -2px;
+    height: 1px; width: 100%;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .link-underline:hover::after { transform: scaleX(1); }
+
+  /* Card hover lift (enhancement) */
+  .card-lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px -12px hsl(var(--primary) / 0.4);
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--muted) / 0.6) 50%, hsl(var(--muted)) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 0.5rem;
+  }
+
+  /* Reduced-motion respect for trail */
+  .reduce-motion .vf-trail-dot { display: none !important; }
+
+  /* Polished scrollbar (global) */
+  html { scrollbar-width: thin; scrollbar-color: hsl(var(--primary) / 0.4) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(var(--primary) / 0.5), hsl(var(--secondary) / 0.5));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(var(--primary) / 0.8), hsl(var(--secondary) / 0.8));
+  }
+
+  /* Image fade-in on load */
+  img.vf-fade-in { opacity: 0; transition: opacity 0.4s ease; }
+  img.vf-fade-in.loaded { opacity: 1; }
+
+  /* Print: hide our extra widgets */
+  @media print {
+    .vf-trail-dot { display: none !important; }
+  }
+}
