@@ -81,13 +81,19 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
     const mentions = (mentionSetting?.value && typeof mentionSetting.value === "object") ? mentionSetting.value as Record<string, string> : {};
     const content = mentions[eventType] || undefined;
 
+    // Routing rule: if a route URL is configured for this event in
+    // webhook_notification_urls, that is the SOLE destination. Otherwise
+    // fall back to discord_webhooks rows whose event_type matches (or "general").
     const urls: string[] = [];
-    if (urlsObj[eventType]) urls.push(urlsObj[eventType]);
-
-    const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
-    for (const wh of webhooks || []) {
-      const whEvent = canonicalEvent(wh.event_type || "general");
-      if (whEvent === eventType || whEvent === "general") urls.push(wh.webhook_url);
+    const routedUrl = urlsObj[eventType];
+    if (routedUrl) {
+      urls.push(routedUrl);
+    } else {
+      const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
+      for (const wh of webhooks || []) {
+        const whEvent = canonicalEvent(wh.event_type || "general");
+        if (whEvent === eventType || whEvent === "general") urls.push(wh.webhook_url);
+      }
     }
 
     const unique = [...new Set(urls)].filter(Boolean);
