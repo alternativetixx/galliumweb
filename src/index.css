@@ -358,3 +358,45 @@
     .vf-trail-dot { display: none !important; }
   }
 }
+
+/* ===== VisitorPlus ===== */
+
+/* 3. konami confetti */
+.vp-confetti {
+  position: fixed; top: -20px; width: 8px; height: 14px; z-index: 9999;
+  border-radius: 2px; pointer-events: none;
+  animation: vp-fall 3s linear forwards;
+}
+@keyframes vp-fall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* 16. clipboard ghost */
+.vp-clip-ghost {
+  position: fixed; z-index: 9999; pointer-events: none;
+  background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+  padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600;
+  animation: vp-ghost 0.9s ease-out forwards;
+}
+@keyframes vp-ghost {
+  0%   { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+
+/* 18. better focus rings — hide for mouse users */
+html.vp-mouse *:focus { outline: none !important; box-shadow: none !important; }
+html:not(.vp-mouse) *:focus-visible {
+  outline: 2px solid hsl(var(--primary)) !important;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Konami neon mode — extra glow on links */
+html.vp-neon a:hover { text-shadow: 0 0 6px hsl(var(--primary)), 0 0 12px hsl(var(--primary) / 0.6); }
+html.vp-neon button { box-shadow: 0 0 0 transparent; transition: box-shadow 0.25s; }
+html.vp-neon button:hover { box-shadow: 0 0 12px hsl(var(--primary) / 0.6); }
+
+/* 9. color-blind simulation filters */
+html[data-cb="protan"]  body { filter: url('#cb-protan'); }
+html[data-cb="deutan"]  body { filter: url('#cb-deutan'); }
+html[data-cb="tritan"]  body { filter: url('#cb-tritan'); }
