@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Trash2, Edit2, Check, X, Search } from "lucide-react";
+import { Plus, Trash2, Edit2, Check, X, Search, Upload, Download } from "lucide-react";
+import { toast } from "sonner";
 
 interface Command {
   id: string;
@@ -23,6 +24,10 @@ const AdminCommands = () => {
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
+  const [jsonOpen, setJsonOpen] = useState(false);
+  const [jsonText, setJsonText] = useState("");
+  const [jsonBusy, setJsonBusy] = useState(false);
+  const [mode, setMode] = useState<"merge" | "replace">("merge");
 
   const load = () => {
     supabase.from("commands").select("*").order("category").order("sort_order").then(({ data }) => {
@@ -68,6 +73,51 @@ const AdminCommands = () => {
     setAdding(true);
   };
 
+  const exportJson = () => {
+    const slim = commands.map(c => ({
+      name: c.name, description: c.description, usage: c.usage,
+      category: c.category, enabled: c.enabled, sort_order: c.sort_order,
+    }));
+    const blob = new Blob([JSON.stringify(slim, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `commands-${new Date().toISOString().split("T")[0]}.json`;
+    a.click(); URL.revokeObjectURL(url);
+  };
+
+  const importJson = async () => {
+    setJsonBusy(true);
+    try {
+      const parsed = JSON.parse(jsonText);
+      const arr: any[] = Array.isArray(parsed) ? parsed : (parsed.commands || []);
+      if (!Array.isArray(arr)) throw new Error("Expected an array of commands or { commands: [...] }");
+      const cleaned = arr.map((c, i) => ({
+        name: String(c.name || c.cmd || c.command || "").trim(),
+        description: String(c.description || c.desc || "").trim(),
+        usage: String(c.usage || c.example || "").trim(),
+        category: String(c.category || c.cat || "General").trim(),
+        enabled: c.enabled !== false,
+        sort_order: typeof c.sort_order === "number" ? c.sort_order : i,
+      })).filter(c => c.name);
+      if (!cleaned.length) throw new Error("No valid commands found in JSON.");
+      if (mode === "replace") {
+        await supabase.from("commands").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      } else {
+        // upsert by name → delete existing names that match, then insert
+        const names = cleaned.map(c => c.name);
+        await supabase.from("commands").delete().in("name", names);
+      }
+      const { error } = await supabase.from("commands").insert(cleaned);
+      if (error) throw error;
+      toast.success(`Imported ${cleaned.length} commands (${mode})`);
+      setJsonText(""); setJsonOpen(false);
+    } catch (e: any) {
+      toast.error(`Import failed: ${e.message || e}`);
+    } finally {
+      setJsonBusy(false);
+    }
+  };
+
   const categories = ["All", ...Array.from(new Set(commands.map(c => c.category)))];
   const filtered = commands.filter(c =>
     (filterCategory === "All" || c.category === filterCategory) &&
@@ -81,10 +131,51 @@ const AdminCommands = () => {
           <h1 className="text-2xl font-bold text-foreground">Commands Manager</h1>
           <p className="text-sm text-muted-foreground">{commands.length} commands total, {commands.filter(c => c.enabled).length} enabled</p>
         </div>
-        <Button onClick={() => { setAdding(true); setEditing(null); setForm({ name: "", description: "", usage: "", category: "General" }); }} size="sm">
-          <Plus size={14} /> Add Command
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setJsonOpen(true)}>
+            <Upload size={14} /> Import JSON
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportJson}>
+            <Download size={14} /> Export JSON
+          </Button>
+          <Button onClick={() => { setAdding(true); setEditing(null); setForm({ name: "", description: "", usage: "", category: "General" }); }} size="sm">
+            <Plus size={14} /> Add Command
+          </Button>
+        </div>
       </div>
+
+      {jsonOpen && (
+        <div className="glass rounded-xl p-4 mb-6 space-y-3 border border-primary/30">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold flex items-center gap-2"><Upload size={14} /> Bulk import commands (JSON)</h3>
+            <Button variant="ghost" size="sm" onClick={() => setJsonOpen(false)}><X size={14} /></Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Paste an array like <code className="bg-muted/50 px-1 rounded">[{`{`}"name":";ping","description":"…","usage":";ping","category":"Utility"{`}`}]</code>.
+            Aliases accepted: <code>cmd</code>/<code>command</code>, <code>desc</code>, <code>example</code>, <code>cat</code>.
+          </p>
+          <Textarea
+            placeholder='[{"name":";ping","description":"Pong!","usage":";ping","category":"Utility"}]'
+            value={jsonText} onChange={e => setJsonText(e.target.value)}
+            className="bg-muted/50 font-mono text-xs min-h-48"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>Mode:</span>
+              <select value={mode} onChange={e => setMode(e.target.value as any)} className="bg-muted/50 border border-border rounded px-2 py-1">
+                <option value="merge">Merge (upsert by name)</option>
+                <option value="replace">Replace ALL existing commands</option>
+              </select>
+            </label>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setJsonText("")}>Clear</Button>
+              <Button size="sm" onClick={importJson} disabled={jsonBusy || !jsonText.trim()}>
+                {jsonBusy ? "Importing…" : `Import ${mode === "replace" ? "(replace)" : "(merge)"}`}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {adding && (
         <div className="glass rounded-xl p-4 mb-6 space-y-3">
