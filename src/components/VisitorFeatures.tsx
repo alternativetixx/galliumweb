@@ -399,11 +399,16 @@ const VisitorFeatures = () => {
       </div>
 
       {/* page rating chip (bottom-center) */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden md:flex glass rounded-full px-3 py-1.5 text-xs items-center gap-2 border border-border/60">
-        <span className="text-muted-foreground">Was this page helpful?</span>
-        <button onClick={() => ratePage(true)} className="hover:scale-110 transition-transform" aria-label="Helpful">👍</button>
-        <button onClick={() => ratePage(false)} className="hover:scale-110 transition-transform" aria-label="Not helpful">👎</button>
-      </div>
+      {!ratingHidden && !ratedPaths[location.pathname] && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden md:flex glass rounded-full px-3 py-1.5 text-xs items-center gap-2 border border-border/60">
+          <span className="text-muted-foreground">Was this page helpful?</span>
+          <button onClick={() => ratePage(true)} className="hover:scale-110 transition-transform" aria-label="Helpful">👍</button>
+          <button onClick={() => ratePage(false)} className="hover:scale-110 transition-transform" aria-label="Not helpful">👎</button>
+          <button onClick={hideRatingChip} className="ml-1 opacity-60 hover:opacity-100" aria-label="Hide">
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
 
       {/* 8. pinned mini-status widget */}
       <AnimatePresence>
