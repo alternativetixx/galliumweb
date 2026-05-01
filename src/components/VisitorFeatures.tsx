@@ -34,6 +34,8 @@ const STORAGE = {
   accent: "vf_accent",
   trail: "vf_trail",
   rated: "vf_rated_v",
+  tipDismissed: "vf_tip_dismissed_until",
+  ratingHidden: "vf_rating_hidden",
 };
 
 const ACCENTS: { name: string; hsl: string; key: string }[] = [
@@ -162,7 +164,20 @@ const VisitorFeatures = () => {
 
   // ---------- 10. tip of the day ----------
   const tipIndex = new Date().getDate() % TIPS.length;
-  const [tipVisible, setTipVisible] = useState(() => sessionStorage.getItem("vf_tip_seen") !== "1");
+  // Tips were perceived as annoying. Default OFF; admin can re-enable via
+  // the accent dialog. If user dismisses, hide for 7 days.
+  const [tipVisible, setTipVisible] = useState(() => {
+    const until = parseInt(localStorage.getItem(STORAGE.tipDismissed) || "0", 10);
+    if (until && Date.now() < until) return false;
+    // Only show once per session and only on home + status pages
+    if (sessionStorage.getItem("vf_tip_seen") === "1") return false;
+    return false; // disabled by default — too noisy
+  });
+  const dismissTip = () => {
+    sessionStorage.setItem("vf_tip_seen", "1");
+    localStorage.setItem(STORAGE.tipDismissed, String(Date.now() + 7 * 24 * 3600 * 1000));
+    setTipVisible(false);
+  };
 
   // ---------- 11. selection-to-share popover ----------
   const [selPopover, setSelPopover] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -282,16 +297,29 @@ const VisitorFeatures = () => {
     else { toast.success("Thanks for the feedback!"); setFbText(""); setFeedbackOpen(false); }
   };
 
+  // Page-rating chip: hide permanently per page after rating, and let user
+  // hide it globally for the session.
+  const [ratedPaths, setRatedPaths] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(sessionStorage.getItem("vf_rated_paths") || "{}"); } catch { return {}; }
+  });
+  const [ratingHidden, setRatingHidden] = useState(() => sessionStorage.getItem(STORAGE.ratingHidden) === "1");
   const ratePage = async (good: boolean) => {
     const k = `${STORAGE.rated}:${location.pathname}`;
-    if (sessionStorage.getItem(k)) { toast("Already rated this page this session"); return; }
+    if (sessionStorage.getItem(k)) { toast("Already rated"); return; }
     sessionStorage.setItem(k, "1");
+    const next = { ...ratedPaths, [location.pathname]: true };
+    setRatedPaths(next);
+    sessionStorage.setItem("vf_rated_paths", JSON.stringify(next));
     await supabase.from("admin_notifications").insert({
       type: "info",
       title: `${good ? "👍" : "👎"} Page rating: ${location.pathname}`,
       message: `Visitor rated this page ${good ? "helpful" : "not helpful"}.`,
     });
     toast.success("Thanks for your feedback!");
+  };
+  const hideRatingChip = () => {
+    sessionStorage.setItem(STORAGE.ratingHidden, "1");
+    setRatingHidden(true);
   };
 
   return (
@@ -327,7 +355,7 @@ const VisitorFeatures = () => {
             <Sun className="h-3.5 w-3.5 text-primary" />
             <span className="text-muted-foreground">Tip:</span>
             <span>{TIPS[tipIndex]}</span>
-            <button onClick={() => { sessionStorage.setItem("vf_tip_seen", "1"); setTipVisible(false); }} aria-label="Dismiss">
+            <button onClick={dismissTip} aria-label="Dismiss">
               <X className="h-3.5 w-3.5" />
             </button>
           </motion.div>
@@ -371,11 +399,16 @@ const VisitorFeatures = () => {
       </div>
 
       {/* page rating chip (bottom-center) */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden md:flex glass rounded-full px-3 py-1.5 text-xs items-center gap-2 border border-border/60">
-        <span className="text-muted-foreground">Was this page helpful?</span>
-        <button onClick={() => ratePage(true)} className="hover:scale-110 transition-transform" aria-label="Helpful">👍</button>
-        <button onClick={() => ratePage(false)} className="hover:scale-110 transition-transform" aria-label="Not helpful">👎</button>
-      </div>
+      {!ratingHidden && !ratedPaths[location.pathname] && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden md:flex glass rounded-full px-3 py-1.5 text-xs items-center gap-2 border border-border/60">
+          <span className="text-muted-foreground">Was this page helpful?</span>
+          <button onClick={() => ratePage(true)} className="hover:scale-110 transition-transform" aria-label="Helpful">👍</button>
+          <button onClick={() => ratePage(false)} className="hover:scale-110 transition-transform" aria-label="Not helpful">👎</button>
+          <button onClick={hideRatingChip} className="ml-1 opacity-60 hover:opacity-100" aria-label="Hide">
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
 
       {/* 8. pinned mini-status widget */}
       <AnimatePresence>

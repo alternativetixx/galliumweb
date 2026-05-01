@@ -52,6 +52,18 @@ Deno.serve(async (req) => {
         }).eq("id", openIncident.id);
       }
 
+      // Mark any open offline event_cases as resolved so the UI no longer
+      // shows them as "open" after the bot recovers.
+      await supabase.from("event_cases")
+        .update({ status: "resolved", updated_at: new Date().toISOString() })
+        .in("source_type", ["bot_offline", "watchdog_offline"])
+        .eq("status", "open");
+      if (caseId) {
+        await supabase.from("event_cases")
+          .update({ status: "resolved", updated_at: new Date().toISOString() })
+          .eq("id", caseId);
+      }
+
       const caseCode = makeCaseCode("UP");
       const recovery = await supabase.from("event_cases").insert({
         case_code: caseCode,

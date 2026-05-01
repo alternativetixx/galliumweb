@@ -143,6 +143,17 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
         } catch { /* */ }
       }
       if (usedFallback) failures.push("routed URL dead → fallback used");
+
+      // Auto-disable dead routes so we stop hitting them every cycle.
+      // Persist a marker into webhook_dead_routes so the admin UI can show it.
+      try {
+        const { data: dead } = await supabase.from("site_settings").select("value").eq("key", "webhook_dead_routes").maybeSingle();
+        const list: string[] = (dead?.value && Array.isArray((dead.value as any).urls)) ? (dead.value as any).urls : [];
+        if (!list.includes(routedUrl)) {
+          list.push(routedUrl);
+          await supabase.from("site_settings").upsert({ key: "webhook_dead_routes", value: { urls: list, updated_at: new Date().toISOString() } }, { onConflict: "key" });
+        }
+      } catch { /* */ }
     }
 
     await logSend(supabase, eventType, embed, unique.length, sent, failures.length ? failures.join(", ") : null);
