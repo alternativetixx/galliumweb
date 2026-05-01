@@ -355,7 +355,7 @@ const VisitorFeatures = () => {
             <Sun className="h-3.5 w-3.5 text-primary" />
             <span className="text-muted-foreground">Tip:</span>
             <span>{TIPS[tipIndex]}</span>
-            <button onClick={() => { sessionStorage.setItem("vf_tip_seen", "1"); setTipVisible(false); }} aria-label="Dismiss">
+            <button onClick={dismissTip} aria-label="Dismiss">
               <X className="h-3.5 w-3.5" />
             </button>
           </motion.div>
