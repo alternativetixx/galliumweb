@@ -16,6 +16,7 @@ import PageSeo from "./components/PageSeo";
 import PublicCommandPalette from "./components/PublicCommandPalette";
 import VisitorEnhancements from "./components/VisitorEnhancements";
 import VisitorFeatures from "./components/VisitorFeatures";
+import VisitorPlus from "./components/VisitorPlus";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -140,6 +141,7 @@ const AppLayout = () => {
       {!isAdmin && <PublicCommandPalette />}
       {!isAdmin && <VisitorEnhancements />}
       {!isAdmin && <VisitorFeatures />}
+      {!isAdmin && <VisitorPlus />}
       <PageTransition>
         <main id="main-content">
         <Routes>
