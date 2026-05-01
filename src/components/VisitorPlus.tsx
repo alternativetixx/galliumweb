@@ -136,7 +136,7 @@ const VisitorPlus = () => {
       h.style.cursor = "pointer";
       h.title = "Click to copy link";
       const handler = () => {
-        const url = `${location.origin}${location.pathname}#${h.id}`;
+        const url = `${window.location.origin}${location.pathname}#${h.id}`;
         navigator.clipboard.writeText(url);
         toast.success("Link copied", { duration: 1500 });
       };
