@@ -400,3 +400,90 @@ html.vp-neon button:hover { box-shadow: 0 0 12px hsl(var(--primary) / 0.6); }
 html[data-cb="protan"]  body { filter: url('#cb-protan'); }
 html[data-cb="deutan"]  body { filter: url('#cb-deutan'); }
 html[data-cb="tritan"]  body { filter: url('#cb-tritan'); }
+
+/* ============================================================
+   VisitorMega + VisitorPolish — 50 enhancements bundle styles
+   ============================================================ */
+
+/* kbd helper */
+.kbd {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid hsl(var(--border));
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: hsl(var(--muted));
+}
+
+/* zen mode hides chrome */
+html.vm-zen nav, html.vm-zen footer, html.vm-zen .skip-link { display: none !important; }
+html.vm-zen main { padding-top: 1rem !important; }
+
+/* low-data mode disables heavy animations */
+html.vm-lowdata canvas, html.vm-lowdata .particle-field, html.vm-lowdata .vm-snow { display: none !important; }
+html.vm-lowdata * { animation: none !important; transition: none !important; }
+
+/* paused state on tab blur */
+html.vm-paused *, html.vm-paused *::before, html.vm-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* warm night filter */
+html.vm-warm body { filter: sepia(0.15) hue-rotate(-10deg); }
+
+/* Snowfall */
+.vm-snowflake {
+  position: absolute;
+  top: -10px;
+  color: hsl(var(--primary) / 0.6);
+  font-size: 14px;
+  animation: vm-fall 12s linear infinite;
+  text-shadow: 0 0 6px hsl(var(--primary) / 0.5);
+}
+@keyframes vm-fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+/* External link arrow */
+a.vp-ext::after {
+  content: " ↗";
+  font-size: 0.85em;
+  opacity: 0.6;
+}
+
+/* Fade-in on scroll */
+.vp-fade {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.vp-fade.vp-in { opacity: 1; transform: none; }
+html.vp-reduced .vp-fade { opacity: 1; transform: none; transition: none; }
+
+/* Ripple */
+.vp-ripple {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 9999px;
+  background: hsl(var(--primary) / 0.45);
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: none;
+  animation: vp-ripple 600ms ease-out forwards;
+}
+@keyframes vp-ripple {
+  to { transform: translate(-50%, -50%) scale(20); opacity: 0; }
+}
+button, .btn { position: relative; overflow: hidden; }
+
+/* save-data lighter borders */
+html.vp-savedata img { filter: contrast(0.95); }
+
+/* anchor scroll margin so heading isn't hidden under navbar */
+:where(h1, h2, h3, h4, [id]) { scroll-margin-top: 80px; }
+
+/* print already handled — extra safety */
+@media print {
+  .skip-link, .vm-snow, .vm-snowflake { display: none !important; }
+}
