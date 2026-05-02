@@ -17,6 +17,8 @@ import PublicCommandPalette from "./components/PublicCommandPalette";
 import VisitorEnhancements from "./components/VisitorEnhancements";
 import VisitorFeatures from "./components/VisitorFeatures";
 import VisitorPlus from "./components/VisitorPlus";
+import VisitorMega from "./components/VisitorMega";
+import VisitorPolish from "./components/VisitorPolish";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -142,6 +144,8 @@ const AppLayout = () => {
       {!isAdmin && <VisitorEnhancements />}
       {!isAdmin && <VisitorFeatures />}
       {!isAdmin && <VisitorPlus />}
+      {!isAdmin && <VisitorMega />}
+      {!isAdmin && <VisitorPolish />}
       <PageTransition>
         <main id="main-content">
         <Routes>
