@@ -403,44 +403,8 @@ const VisitorPlus = () => {
         )}
       </AnimatePresence>
 
-      {/* 11. back to top (smart) */}
-      <AnimatePresence>
-        {showTop && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed bottom-4 right-4 z-40 glass rounded-full p-3 hover:scale-110 transition"
-            aria-label="Back to top"
-          >
-            <ArrowUpDown className="h-4 w-4 rotate-180" />
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      {/* 12. network quality badge */}
-      {netType && (
-        <div className="fixed bottom-4 left-4 z-30 glass rounded-full px-3 py-1.5 text-xs flex items-center gap-2 border border-border/60">
-          <Wifi className="h-3.5 w-3.5" /> {netType}
-        </div>
-      )}
-
-      {/* 13. status freshness */}
-      {statusAge !== null && (
-        <div className="fixed top-32 right-4 z-30 glass rounded-full px-3 py-1.5 text-xs flex items-center gap-2 border border-border/60">
-          <Eye className="h-3.5 w-3.5 text-[hsl(var(--neon-green))]" />
-          Ping {statusAge < 60 ? `${statusAge}s` : `${Math.round(statusAge / 60)}m`} ago
-        </div>
-      )}
-
-      {/* 14. mute toggle */}
-      <button
-        onClick={() => setMuted(m => !m)}
-        className="fixed bottom-40 right-4 z-40 glass rounded-full p-2.5 hover:scale-110 transition"
-        title={muted ? "Unmute site sounds" : "Mute site sounds"}
-        aria-label="Toggle mute"
-      >
-        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-      </button>
+      {/* (Decluttered) Back-to-top is owned by VisitorEnhancements;
+          network quality / freshness / mute moved into the unified dock below. */}
 
       {/* 17. section dots */}
       {sectionDots.length > 0 && (

@@ -370,33 +370,16 @@ const VisitorFeatures = () => {
         </div>
       )}
 
-      {/* tools cluster (bottom-right, above the older one) */}
-      <div className="fixed bottom-24 right-4 z-50 flex flex-col gap-2 items-end">
-        <button onClick={toggleBookmark} className={`glass rounded-full p-2.5 hover:scale-110 transition-transform ${isBookmarked ? "text-[hsl(var(--neon-yellow))]" : ""}`}
-          title={isBookmarked ? "Remove bookmark" : "Bookmark this page"} aria-label="Bookmark">
-          <Star className="h-4 w-4" fill={isBookmarked ? "currentColor" : "none"} />
-        </button>
-        <button onClick={() => setBookmarksOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="View bookmarks" aria-label="Bookmarks">
-          <Bookmark className="h-4 w-4" />
-        </button>
-        <button onClick={() => setHistoryOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Recently viewed" aria-label="History">
-          <History className="h-4 w-4" />
-        </button>
-        <button onClick={() => setAccentOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Theme accent" aria-label="Theme">
-          <Layers className="h-4 w-4" />
-        </button>
-        <button onClick={() => setStatusPinOpen(v => !v)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Pin live status" aria-label="Status pin">
-          <Pin className="h-4 w-4" />
-        </button>
-        <button onClick={() => setFeedbackOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Send feedback" aria-label="Feedback">
-          <MessageSquare className="h-4 w-4" />
-        </button>
-      </div>
+      {/* Unified collapsible dock — fixes the "too crowded" right side */}
+      <VfDock
+        toggleBookmark={toggleBookmark}
+        isBookmarked={isBookmarked}
+        setBookmarksOpen={setBookmarksOpen}
+        setHistoryOpen={setHistoryOpen}
+        setAccentOpen={setAccentOpen}
+        setStatusPinOpen={setStatusPinOpen}
+        setFeedbackOpen={setFeedbackOpen}
+      />
 
       {/* page rating chip (bottom-center) */}
       {!ratingHidden && !ratedPaths[location.pathname] && (
