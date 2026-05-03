@@ -370,33 +370,16 @@ const VisitorFeatures = () => {
         </div>
       )}
 
-      {/* tools cluster (bottom-right, above the older one) */}
-      <div className="fixed bottom-24 right-4 z-50 flex flex-col gap-2 items-end">
-        <button onClick={toggleBookmark} className={`glass rounded-full p-2.5 hover:scale-110 transition-transform ${isBookmarked ? "text-[hsl(var(--neon-yellow))]" : ""}`}
-          title={isBookmarked ? "Remove bookmark" : "Bookmark this page"} aria-label="Bookmark">
-          <Star className="h-4 w-4" fill={isBookmarked ? "currentColor" : "none"} />
-        </button>
-        <button onClick={() => setBookmarksOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="View bookmarks" aria-label="Bookmarks">
-          <Bookmark className="h-4 w-4" />
-        </button>
-        <button onClick={() => setHistoryOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Recently viewed" aria-label="History">
-          <History className="h-4 w-4" />
-        </button>
-        <button onClick={() => setAccentOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Theme accent" aria-label="Theme">
-          <Layers className="h-4 w-4" />
-        </button>
-        <button onClick={() => setStatusPinOpen(v => !v)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Pin live status" aria-label="Status pin">
-          <Pin className="h-4 w-4" />
-        </button>
-        <button onClick={() => setFeedbackOpen(true)} className="glass rounded-full p-2.5 hover:scale-110 transition-transform"
-          title="Send feedback" aria-label="Feedback">
-          <MessageSquare className="h-4 w-4" />
-        </button>
-      </div>
+      {/* Unified collapsible dock — fixes the "too crowded" right side */}
+      <VfDock
+        toggleBookmark={toggleBookmark}
+        isBookmarked={isBookmarked}
+        setBookmarksOpen={setBookmarksOpen}
+        setHistoryOpen={setHistoryOpen}
+        setAccentOpen={setAccentOpen}
+        setStatusPinOpen={setStatusPinOpen}
+        setFeedbackOpen={setFeedbackOpen}
+      />
 
       {/* page rating chip (bottom-center) */}
       {!ratingHidden && !ratedPaths[location.pathname] && (
@@ -652,3 +635,50 @@ const VisitorFeatures = () => {
 };
 
 export default VisitorFeatures;
+
+// Compact dock — single button expands into the toolset, fixing the crowded right rail.
+function VfDock(props: {
+  toggleBookmark: () => void;
+  isBookmarked: boolean;
+  setBookmarksOpen: (v: boolean) => void;
+  setHistoryOpen: (v: boolean) => void;
+  setAccentOpen: (v: boolean) => void;
+  setStatusPinOpen: (v: (b: boolean) => boolean) => void;
+  setFeedbackOpen: (v: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const items: { icon: any; label: string; onClick: () => void; active?: boolean }[] = [
+    { icon: Star, label: props.isBookmarked ? "Unbookmark" : "Bookmark", onClick: props.toggleBookmark, active: props.isBookmarked },
+    { icon: Bookmark, label: "Bookmarks", onClick: () => props.setBookmarksOpen(true) },
+    { icon: History, label: "Recently viewed", onClick: () => props.setHistoryOpen(true) },
+    { icon: Layers, label: "Theme accent", onClick: () => props.setAccentOpen(true) },
+    { icon: Pin, label: "Pin live status", onClick: () => props.setStatusPinOpen(v => !v) },
+    { icon: MessageSquare, label: "Send feedback", onClick: () => props.setFeedbackOpen(true) },
+  ];
+  return (
+    <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
+      <AnimatePresence>
+        {open && items.map((it, i) => (
+          <motion.button
+            key={it.label}
+            initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}
+            transition={{ delay: i * 0.025 }}
+            onClick={() => { it.onClick(); }}
+            title={it.label} aria-label={it.label}
+            className={`glass rounded-full p-2.5 hover:scale-110 transition-transform ${it.active ? "text-[hsl(var(--neon-yellow,40_100%_55%))]" : ""}`}
+          >
+            <it.icon className="h-4 w-4" fill={it.active ? "currentColor" : "none"} />
+          </motion.button>
+        ))}
+      </AnimatePresence>
+      <button
+        onClick={() => setOpen(o => !o)}
+        title="Tools"
+        aria-label="Open tools dock"
+        className={`glass rounded-full p-2.5 hover:scale-110 transition-transform border ${open ? "border-primary/60" : "border-border"}`}
+      >
+        {open ? <X className="h-4 w-4" /> : <Layers className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}

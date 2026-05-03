@@ -88,17 +88,53 @@ const AdminCommands = () => {
   const importJson = async () => {
     setJsonBusy(true);
     try {
-      const parsed = JSON.parse(jsonText);
-      const arr: any[] = Array.isArray(parsed) ? parsed : (parsed.commands || []);
-      if (!Array.isArray(arr)) throw new Error("Expected an array of commands or { commands: [...] }");
-      const cleaned = arr.map((c, i) => ({
-        name: String(c.name || c.cmd || c.command || "").trim(),
-        description: String(c.description || c.desc || "").trim(),
-        usage: String(c.usage || c.example || "").trim(),
-        category: String(c.category || c.cat || "General").trim(),
-        enabled: c.enabled !== false,
-        sort_order: typeof c.sort_order === "number" ? c.sort_order : i,
-      })).filter(c => c.name);
+      let cleaned: any[] = [];
+      const txt = jsonText.trim();
+
+      // Try Python-dict / JS-object syntax: { "Cat": [(";cmd","desc"), ...] }
+      const pyMatch = txt.match(/\{[\s\S]*\}/);
+      const looksPyDict = /["']\s*:\s*\[\s*\(/.test(txt);
+      if (looksPyDict && pyMatch) {
+        const body = pyMatch[0];
+        // Extract "Category": [ (..., ...), (..., ...) ]
+        const catRe = /["']([^"']+)["']\s*:\s*\[([\s\S]*?)\](?=\s*[,}])/g;
+        let m: RegExpExecArray | null;
+        let order = 0;
+        while ((m = catRe.exec(body)) !== null) {
+          const category = m[1];
+          const items = m[2];
+          // Match each (...) entry — simple, allows escaped quotes
+          const tupRe = /\(\s*(["'])((?:\\.|(?!\1).)*)\1\s*,\s*(["'])((?:\\.|(?!\3).)*)\3\s*\)/g;
+          let t: RegExpExecArray | null;
+          while ((t = tupRe.exec(items)) !== null) {
+            const name = t[2].trim();
+            const desc = t[4].trim();
+            if (!name) continue;
+            cleaned.push({
+              name,
+              description: desc,
+              usage: name,
+              category,
+              enabled: true,
+              sort_order: order++,
+            });
+          }
+        }
+      }
+
+      if (!cleaned.length) {
+        const parsed = JSON.parse(txt);
+        const arr: any[] = Array.isArray(parsed) ? parsed : (parsed.commands || []);
+        if (!Array.isArray(arr)) throw new Error("Expected JSON array, { commands: [...] }, or Python dict { 'Cat': [(';cmd','desc')] }");
+        cleaned = arr.map((c, i) => ({
+          name: String(c.name || c.cmd || c.command || "").trim(),
+          description: String(c.description || c.desc || "").trim(),
+          usage: String(c.usage || c.example || c.name || "").trim(),
+          category: String(c.category || c.cat || "General").trim(),
+          enabled: c.enabled !== false,
+          sort_order: typeof c.sort_order === "number" ? c.sort_order : i,
+        })).filter(c => c.name);
+      }
       if (!cleaned.length) throw new Error("No valid commands found in JSON.");
       if (mode === "replace") {
         await supabase.from("commands").delete().neq("id", "00000000-0000-0000-0000-000000000000");
@@ -153,6 +189,9 @@ const AdminCommands = () => {
           <p className="text-xs text-muted-foreground">
             Paste an array like <code className="bg-muted/50 px-1 rounded">[{`{`}"name":";ping","description":"…","usage":";ping","category":"Utility"{`}`}]</code>.
             Aliases accepted: <code>cmd</code>/<code>command</code>, <code>desc</code>, <code>example</code>, <code>cat</code>.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Or paste a Python-style dict (e.g. <code className="bg-muted/50 px-1 rounded">{`{ "General": [(";ping", "Shows latency"), ...] }`}</code>) — the bot adapts: new commands are added, existing ones updated.
           </p>
           <Textarea
             placeholder='[{"name":";ping","description":"Pong!","usage":";ping","category":"Utility"}]'

@@ -387,8 +387,8 @@ const VisitorMega = () => {
 
   return (
     <>
-      {/* Live clock chip */}
-      <div className="fixed bottom-4 right-4 z-40 hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-card/80 backdrop-blur border border-border text-xs text-muted-foreground">
+      {/* Live clock chip — moved to top-left so right edge isn't crowded */}
+      <div className="fixed top-20 left-4 z-30 hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-card/80 backdrop-blur border border-border text-xs text-muted-foreground">
         <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
         {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
         {guilds != null && <span className="ml-1 opacity-70">· {guilds.toLocaleString()} guilds</span>}
