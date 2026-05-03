@@ -168,8 +168,87 @@ const StatusPage = () => {
         )}
 
         {fullView && activeTab === "graphs" && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {graphStats.map((item) => <div key={item.label} className="glass rounded-2xl p-5 text-center"><div className="text-3xl font-black text-primary">{item.value}</div><div className="text-xs text-muted-foreground mt-1">{item.label}</div></div>)}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {graphStats.map((item) => (
+                <div key={item.label} className="glass rounded-2xl p-5 text-center">
+                  <div className="text-3xl font-black text-primary">{item.value}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{item.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" />Latency over time (area)</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <AreaChart data={chartFull}>
+                    <defs>
+                      <linearGradient id="lat" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(187 100% 50%)" stopOpacity={0.7} />
+                        <stop offset="100%" stopColor="hsl(187 100% 50%)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="time" hide />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                    <Area type="monotone" dataKey="latency" stroke="hsl(187 100% 50%)" fill="url(#lat)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><Activity className="w-4 h-4 text-primary" />Online vs Offline (pie)</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <PieChart>
+                    <Pie data={statusPie} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
+                      {statusPie.map((e, i) => <Cell key={i} fill={e.color} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-destructive" />Incidents per day (bar)</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={incidentByDay}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} />
+                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                    <Bar dataKey="count" fill="hsl(0 80% 60%)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><CheckCircle className="w-4 h-4 text-[hsl(var(--neon-green))]" />Uptime % (radial)</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <RadialBarChart data={uptimeRadial} innerRadius={60} outerRadius={100} startAngle={90} endAngle={-270}>
+                    <RadialBar dataKey="value" background={{ fill: "hsl(var(--muted))" }} cornerRadius={10} />
+                    <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground font-black text-2xl">
+                      {uptimePercent}%
+                    </text>
+                  </RadialBarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="glass rounded-2xl p-6 lg:col-span-2">
+                <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-primary" />Online state timeline (line)</h3>
+                <ResponsiveContainer width="100%" height={180}>
+                  <LineChart data={chartFull}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                    <YAxis domain={[0, 1]} ticks={[0, 1]} stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                    <Line type="stepAfter" dataKey="online" stroke="hsl(150 80% 50%)" strokeWidth={2} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </motion.div>
         )}
 
