@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Activity, Clock, Bot, CheckCircle, XCircle, BarChart3, AlertTriangle, CalendarClock, Wifi, History, ChevronLeft } from "lucide-react";
+import {
+  ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar,
+  PieChart, Pie, Cell, RadialBarChart, RadialBar, XAxis, YAxis,
+  CartesianGrid, Tooltip, Legend
+} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
 import StatusShareButtons from "@/components/StatusShareButtons";
@@ -78,6 +83,37 @@ const StatusPage = () => {
       { label: "Recorded downtime", value: `${downtimeMinutes}m` },
     ];
   }, [incidents, records]);
+
+  const chartFull = useMemo(() => {
+    return records.slice(0, 200).reverse().map((r, i) => ({
+      i,
+      time: new Date(r.checked_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      latency: r.response_time_ms || 0,
+      online: r.status === "online" ? 1 : 0,
+    }));
+  }, [records]);
+
+  const statusPie = useMemo(() => {
+    const on = records.filter((r) => r.status === "online").length;
+    const off = records.length - on;
+    return [
+      { name: "Online", value: on, color: "hsl(150 80% 50%)" },
+      { name: "Offline", value: off, color: "hsl(0 80% 60%)" },
+    ];
+  }, [records]);
+
+  const incidentByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    incidents.forEach((i) => {
+      const d = new Date(i.started_at).toISOString().slice(0, 10);
+      map.set(d, (map.get(d) || 0) + 1);
+    });
+    return Array.from(map.entries()).slice(-14).map(([day, count]) => ({ day: day.slice(5), count }));
+  }, [incidents]);
+
+  const uptimeRadial = useMemo(() => [{
+    name: "Uptime", value: parseFloat(uptimePercent), fill: "hsl(187 100% 50%)",
+  }], [uptimePercent]);
 
   return (
     <div className="min-h-screen pt-24 pb-16 relative">
