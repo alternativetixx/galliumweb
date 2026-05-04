@@ -327,17 +327,7 @@ const VisitorUltra = () => {
       )}
 
       {/* 36 — page heart-favorite (top-right small chip) */}
-      <button
-        onClick={toggleFav}
-        title={favorited ? "Unfavorite this page" : "Favorite this page"}
-        aria-label="Favorite page"
-        className={`fixed top-32 left-1/2 -translate-x-1/2 z-30 hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition ${
-          favorited ? "bg-pink-500/20 border-pink-500/40 text-pink-400" : "bg-card/70 border-border hover:border-primary/40"
-        }`}
-      >
-        <Heart className={`w-3 h-3 ${favorited ? "fill-current" : ""}`} />
-        {favorited ? "Favorited" : "Favorite"}
-      </button>
+      {/* favorite button removed per user request */}
 
       {/* 22 — time-on-site chip (only after 60s) */}
       {timeOnSite > 60 && (

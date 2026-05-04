@@ -20,6 +20,10 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [cta, setCta] = useState<{ text: string; link: string }>({
+    text: "Add to Discord",
+    link: "https://discord.gg/gallium",
+  });
   const location = useLocation();
 
   useEffect(() => {
@@ -34,6 +38,27 @@ const Navbar = () => {
         setLogoUrl((data.value as any).url);
       }
     });
+  }, []);
+
+  // Keep CTA in sync with the hero_content settings (single source of truth)
+  useEffect(() => {
+    const load = () => {
+      supabase.from("site_settings").select("value").eq("key", "hero_content").maybeSingle().then(({ data }) => {
+        const v: any = data?.value;
+        if (v && typeof v === "object") {
+          setCta({
+            text: (v.ctaText && String(v.ctaText).trim()) || "Add to Discord",
+            link: (v.ctaLink && String(v.ctaLink).trim()) || "https://discord.gg/gallium",
+          });
+        }
+      });
+    };
+    load();
+    const ch = supabase
+      .channel("nav-hero-cta")
+      .on("postgres_changes", { event: "*", schema: "public", table: "site_settings", filter: "key=eq.hero_content" }, load)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
   }, []);
 
   return (
@@ -92,14 +117,14 @@ const Navbar = () => {
           <SoundToggle />
           <BotStatusBadge size="sm" />
           <motion.a
-            href="https://discord.gg/gallium"
+            href={cta.link}
             target="_blank"
             rel="noopener noreferrer"
             className="px-5 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all flex items-center gap-1.5"
             whileHover={{ scale: 1.05, boxShadow: "0 0 20px hsl(187 100% 50% / 0.3)" }}
             whileTap={{ scale: 0.95 }}
           >
-            Add to Discord <ExternalLink size={12} />
+            {cta.text} <ExternalLink size={12} />
           </motion.a>
         </div>
 
