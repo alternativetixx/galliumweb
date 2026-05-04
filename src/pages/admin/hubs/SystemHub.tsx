@@ -1,10 +1,11 @@
 import HubShell from "./HubShell";
-import { Download, Trash2, Clock, Wrench } from "lucide-react";
+import { Download, Trash2, Clock, Wrench, Zap } from "lucide-react";
 import AdminBackup from "../AdminBackup";
 import AdminExport from "../AdminExport";
 import AdminCronJobs from "../AdminCronJobs";
 import AdminRetention from "../AdminRetention";
 import AdminToolbox from "../AdminToolbox";
+import AdminPowerPack from "../AdminPowerPack";
 
 const SystemHub = () => (
   <HubShell
@@ -16,6 +17,7 @@ const SystemHub = () => (
       { key: "cron", label: "Scheduled jobs", icon: Clock, render: () => <AdminCronJobs /> },
       { key: "retention", label: "Data retention", icon: Trash2, render: () => <AdminRetention /> },
       { key: "toolbox", label: "Admin toolbox", icon: Wrench, render: () => <AdminToolbox /> },
+      { key: "powerpack", label: "Power Pack", icon: Zap, render: () => <AdminPowerPack /> },
     ]}
   />
 );
