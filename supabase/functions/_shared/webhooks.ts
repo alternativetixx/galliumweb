@@ -21,7 +21,7 @@ export function canonicalEvent(t: string) {
 export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: any) {
   const eventType = canonicalEvent(eventTypeRaw);
   try {
-    const [{ data: urlSetting }, { data: enabledSetting }, { data: quietSetting }, { data: killSetting }, { data: colorSetting }, { data: mentionSetting }, { data: rateSetting }] = await Promise.all([
+    const [{ data: urlSetting }, { data: enabledSetting }, { data: quietSetting }, { data: killSetting }, { data: colorSetting }, { data: mentionSetting }, { data: rateSetting }, { data: deadSetting }] = await Promise.all([
       supabase.from("site_settings").select("value").eq("key", "webhook_notification_urls").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_notifications").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_quiet_hours").maybeSingle(),
@@ -29,6 +29,7 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
       supabase.from("site_settings").select("value").eq("key", "webhook_colors").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_mentions").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "webhook_rate_limits").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "webhook_dead_routes").maybeSingle(),
     ]);
 
     // Global kill switch
@@ -87,14 +88,18 @@ export async function sendWebhooks(supabase: any, eventTypeRaw: string, embed: a
     const urls: string[] = [];
     const routedUrl = urlsObj[eventType];
     let usedFallback = false;
-    if (routedUrl) {
+    const deadList: string[] = (deadSetting?.value && Array.isArray((deadSetting.value as any).urls)) ? (deadSetting.value as any).urls : [];
+    const routedIsDead = !!routedUrl && deadList.includes(routedUrl);
+    if (routedUrl && !routedIsDead) {
       urls.push(routedUrl);
     } else {
+      // Either no routed URL, or the configured one is known-dead → use fallback rows
       const { data: webhooks } = await supabase.from("discord_webhooks").select("webhook_url, event_type");
       for (const wh of webhooks || []) {
         const whEvent = canonicalEvent(wh.event_type || "general");
         if (whEvent === eventType || whEvent === "general") urls.push(wh.webhook_url);
       }
+      if (routedIsDead) usedFallback = true;
     }
 
     const unique = [...new Set(urls)].filter(Boolean);
