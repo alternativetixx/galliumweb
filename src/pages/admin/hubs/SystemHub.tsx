@@ -1,5 +1,5 @@
 import HubShell from "./HubShell";
-import { Download, Trash2, Clock, Wrench, Zap, Sparkles } from "lucide-react";
+import { Download, Trash2, Clock, Wrench, Zap, Sparkles, Crown } from "lucide-react";
 import AdminBackup from "../AdminBackup";
 import AdminExport from "../AdminExport";
 import AdminCronJobs from "../AdminCronJobs";
@@ -7,6 +7,7 @@ import AdminRetention from "../AdminRetention";
 import AdminToolbox from "../AdminToolbox";
 import AdminPowerPack from "../AdminPowerPack";
 import AdminProPack from "../AdminProPack";
+import AdminEliteTools from "../AdminEliteTools";
 
 const SystemHub = () => (
   <HubShell
@@ -20,6 +21,7 @@ const SystemHub = () => (
       { key: "toolbox", label: "Admin toolbox", icon: Wrench, render: () => <AdminToolbox /> },
       { key: "powerpack", label: "Power Pack", icon: Zap, render: () => <AdminPowerPack /> },
       { key: "propack", label: "Pro Pack", icon: Sparkles, render: () => <AdminProPack /> },
+      { key: "elite", label: "Elite Tools", icon: Crown, render: () => <AdminEliteTools /> },
     ]}
   />
 );
