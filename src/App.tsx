@@ -21,6 +21,7 @@ import VisitorMega from "./components/VisitorMega";
 import VisitorPolish from "./components/VisitorPolish";
 import VisitorUltra from "./components/VisitorUltra";
 import VisitorPro from "./components/VisitorPro";
+import VisitorMax from "./components/VisitorMax";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -150,6 +151,7 @@ const AppLayout = () => {
       {!isAdmin && <VisitorPolish />}
       {!isAdmin && <VisitorUltra />}
       {!isAdmin && <VisitorPro />}
+      {!isAdmin && <VisitorMax />}
       <PageTransition>
         <main id="main-content">
         <Routes>
