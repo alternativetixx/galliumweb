@@ -41,28 +41,37 @@ Deno.serve(async (req) => {
     });
 
     if (bot.status === "offline") {
-      const { data: openIncident } = await supabase
-        .from("downtime_incidents").select("*").eq("bot_id", bot.bot_id).is("ended_at", null)
-        .order("started_at", { ascending: false }).limit(1).maybeSingle();
-      let caseId = openIncident?.case_id || null;
-      if (openIncident) {
-        const duration = Math.round((Date.now() - new Date(openIncident.started_at).getTime()) / 1000);
+      // Only auto-resolve DOWNTIME-related open incidents (those linked
+      // to a bot_offline / watchdog_offline case). Manual incidents
+      // (e.g. "command X broken") must stay open until an admin resolves
+      // them explicitly.
+      const { data: openIncidents } = await supabase
+        .from("downtime_incidents")
+        .select("id, started_at, case_id, event_cases:case_id(source_type)")
+        .eq("bot_id", bot.bot_id)
+        .is("ended_at", null);
+
+      let caseId: string | null = null;
+      for (const inc of openIncidents || []) {
+        const src = (inc as any).event_cases?.source_type;
+        if (src && src !== "bot_offline" && src !== "watchdog_offline") continue;
+        const duration = Math.round((Date.now() - new Date(inc.started_at).getTime()) / 1000);
         await supabase.from("downtime_incidents").update({
           ended_at: new Date().toISOString(), duration_seconds: duration, resolved: true,
-        }).eq("id", openIncident.id);
+        }).eq("id", inc.id);
+        if (inc.case_id) {
+          caseId = inc.case_id as string;
+          await supabase.from("event_cases")
+            .update({ status: "resolved", updated_at: new Date().toISOString() })
+            .eq("id", inc.case_id);
+        }
       }
 
-      // Mark any open offline event_cases as resolved so the UI no longer
-      // shows them as "open" after the bot recovers.
+      // Resolve any lingering open offline cases too.
       await supabase.from("event_cases")
         .update({ status: "resolved", updated_at: new Date().toISOString() })
         .in("source_type", ["bot_offline", "watchdog_offline"])
         .eq("status", "open");
-      if (caseId) {
-        await supabase.from("event_cases")
-          .update({ status: "resolved", updated_at: new Date().toISOString() })
-          .eq("id", caseId);
-      }
 
       const caseCode = makeCaseCode("UP");
       const recovery = await supabase.from("event_cases").insert({
