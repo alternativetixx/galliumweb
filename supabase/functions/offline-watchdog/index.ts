@@ -6,13 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const THRESHOLD_MS = 5 * 60 * 1000 + 30 * 1000;
+const DEFAULT_THRESHOLD_MS = 6 * 60 * 1000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const cutoff = new Date(Date.now() - THRESHOLD_MS).toISOString();
+  const { data: cfg } = await supabase.from("site_settings").select("value").eq("key", "uptime_config").maybeSingle();
+  const cfgSec = Number((cfg?.value as any)?.threshold_seconds);
+  const thresholdMs = Number.isFinite(cfgSec) && cfgSec > 0 ? cfgSec * 1000 : DEFAULT_THRESHOLD_MS;
+  const cutoff = new Date(Date.now() - thresholdMs).toISOString();
 
   const { data: stale } = await supabase
     .from("bot_instances")
@@ -29,9 +32,9 @@ Deno.serve(async (req) => {
       case_code: caseCode,
       source_type: "watchdog_offline",
       title: `${bot.bot_name || "Gallium"} offline`,
-      summary: "No heartbeat received within the 5m30s threshold.",
+      summary: `No heartbeat received within the ${Math.round(thresholdMs / 60000)}m threshold.`,
       webhook_title: "🔴 Bot Offline (no heartbeat)",
-      webhook_description: `**${bot.bot_name || "Gallium"}** has not pinged in over 5m30s.`,
+      webhook_description: `**${bot.bot_name || "Gallium"}** has not pinged in over ${Math.round(thresholdMs / 60000)} minutes.`,
       status: "open",
     }).select("*").single();
 
@@ -45,7 +48,7 @@ Deno.serve(async (req) => {
       await supabase.from("downtime_incidents").insert({
         bot_id: bot.bot_id,
         started_at: bot.last_ping || new Date().toISOString(),
-        reason: "No heartbeat for 5m30s",
+        reason: `No heartbeat for ${Math.round(thresholdMs / 60000)} minutes`,
         case_id: caseRow.data?.id,
       });
     }
@@ -56,6 +59,7 @@ Deno.serve(async (req) => {
       color: 0xff3366,
       fields: [
         { name: "Last ping", value: bot.last_ping || "unknown", inline: true },
+        { name: "Threshold", value: `${Math.round(thresholdMs / 60000)} min`, inline: true },
         { name: "Case ID", value: caseCode, inline: true },
       ],
       timestamp: new Date().toISOString(),
