@@ -1,5 +1,5 @@
 import HubShell from "./HubShell";
-import { Activity, AlertTriangle, FileText, Bot, BadgeCheck, BarChart3, Sliders } from "lucide-react";
+import { Activity, AlertTriangle, Bot, BadgeCheck, BarChart3, Sliders } from "lucide-react";
 import AdminUptime from "../AdminUptime";
 import AdminUptimeHistory from "../AdminUptimeHistory";
 import AdminBotStatus from "../AdminBotStatus";
