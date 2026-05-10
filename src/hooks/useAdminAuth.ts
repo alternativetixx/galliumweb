@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { logAction } from "@/lib/audit";
 
 const ADMIN_EMAIL = "krishabbastakoti@gmail.com";
 
@@ -34,6 +35,7 @@ export const useAdminAuth = () => {
   }, [navigate]);
 
   const logout = async () => {
+    await logAction("admin.logout");
     await supabase.auth.signOut();
     navigate("/admin");
   };
