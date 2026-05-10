@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Lock, Mail } from "lucide-react";
+import { logLogin, logAction } from "@/lib/audit";
 
 const ADMIN_EMAIL = "krishabbastakoti@gmail.com";
 
@@ -40,6 +41,7 @@ const AdminLogin = () => {
       if (signInError.message.includes("Invalid login credentials")) {
         const { error: signUpError } = await supabase.auth.signUp({ email, password });
         if (signUpError) {
+          logLogin(email, false);
           setError(signUpError.message);
           setLoading(false);
           return;
@@ -47,17 +49,21 @@ const AdminLogin = () => {
         // Auto sign in after signup
         const { error: retryError } = await supabase.auth.signInWithPassword({ email, password });
         if (retryError) {
+          logLogin(email, false);
           setError("Account created. Please check your email to confirm, then log in.");
           setLoading(false);
           return;
         }
       } else {
+        logLogin(email, false);
         setError(signInError.message);
         setLoading(false);
         return;
       }
     }
 
+    await logLogin(email, true);
+    await logAction("admin.login", { email });
     navigate("/admin/dashboard");
     setLoading(false);
   };
