@@ -1,0 +1,16 @@
+# Gallium
+
+> Gallium is an all-in-one Discord bot with moderation, utility, economy, and fun commands, plus a public status page and live uptime monitoring.
+
+## Pages
+- [Home](/): Overview of Gallium, features, and getting started
+- [Commands](/commands): Browse all Gallium commands by category
+- [Docs](/docs): Documentation, guides, and FAQs
+- [Status](/status): Live uptime, incidents, and historical reliability
+- [Blog](/blog): Updates, changelog highlights, and announcements
+- [About](/about): The team and project background
+- [Support](/support): How to get help
+
+## Optional
+- [Privacy](/privacy): Privacy policy
+- [Terms](/terms): Terms of service
