@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { BarChart3, RefreshCw, X } from "lucide-react";
+import { BarChart3, RefreshCw, X, Pause, Play } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
@@ -20,10 +20,18 @@ interface PageData {
   timelineLabel?: string;
   pie?: Series[];
   pieLabel?: string;
-  kpis?: { label: string; value: number | string }[];
+  kpis?: { label: string; value: number | string; hint?: string }[];
 }
 
-const COLORS = ["hsl(var(--primary))", "hsl(142 70% 50%)", "hsl(280 90% 60%)", "hsl(50 95% 55%)", "hsl(0 80% 60%)", "hsl(200 90% 55%)"];
+const COLORS = ["hsl(var(--primary))", "hsl(142 70% 50%)", "hsl(280 90% 60%)", "hsl(50 95% 55%)", "hsl(0 80% 60%)", "hsl(200 90% 55%)", "hsl(320 80% 60%)", "hsl(180 70% 50%)"];
+
+const TIME_RANGES = [
+  { label: "24h", days: 1 },
+  { label: "7d", days: 7 },
+  { label: "14d", days: 14 },
+  { label: "30d", days: 30 },
+  { label: "90d", days: 90 },
+];
 
 const lastNDays = (n: number): string[] => {
   const arr: string[] = [];
@@ -31,59 +39,75 @@ const lastNDays = (n: number): string[] => {
   return arr;
 };
 
-const bucketByDay = (rows: any[], dateField: string, days = 14): TimePoint[] => {
+const sinceISO = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
+
+const bucketByDay = (rows: any[], dateField: string, days: number): TimePoint[] => {
   const map: Record<string, number> = {};
   lastNDays(days).forEach(d => { map[d] = 0; });
   rows.forEach(r => {
     const d = (r[dateField] || "").slice(0, 10);
     if (d in map) map[d]++;
   });
-  return Object.entries(map).map(([date, value]) => ({ date: date.slice(5), value }));
+  return Object.entries(map).map(([date, value]) => ({ date: days <= 14 ? date.slice(5) : date.slice(5), value }));
 };
 
-const pageViewsBlock = async (filterPath?: string) => {
-  let q = supabase.from("page_views").select("*").order("view_date", { ascending: false }).limit(800);
+const pageViewsBlock = async (days: number, filterPath?: string) => {
+  const startDate = lastNDays(days)[0];
+  let q = supabase.from("page_views").select("*").gte("view_date", startDate).order("view_date", { ascending: false }).limit(2000);
   if (filterPath) q = q.eq("page_path", filterPath);
   const { data } = await q;
   const rows = data || [];
-  const days: Record<string, number> = {};
-  lastNDays(14).forEach(d => { days[d] = 0; });
-  rows.forEach((r: any) => { if (r.view_date in days) days[r.view_date] += r.view_count; });
+  const map: Record<string, number> = {};
+  lastNDays(days).forEach(d => { map[d] = 0; });
+  rows.forEach((r: any) => { if (r.view_date in map) map[r.view_date] += r.view_count; });
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const todayCount = rows.filter((r: any) => r.view_date === today).reduce((s, r: any) => s + r.view_count, 0);
+  const yesterdayCount = rows.filter((r: any) => r.view_date === yesterday).reduce((s, r: any) => s + r.view_count, 0);
+  const total = rows.reduce((s, r: any) => s + r.view_count, 0);
+  const peakDay = Object.entries(map).sort((a, b) => b[1] - a[1])[0];
   return {
     rows,
-    timeline: Object.entries(days).map(([date, value]) => ({ date: date.slice(5), value })),
-    total: rows.reduce((s, r: any) => s + r.view_count, 0),
-    today: rows.filter((r: any) => r.view_date === new Date().toISOString().slice(0, 10)).reduce((s, r: any) => s + r.view_count, 0),
-    last7: rows.filter((r: any) => r.view_date >= lastNDays(7)[0]).reduce((s, r: any) => s + r.view_count, 0),
+    timeline: Object.entries(map).map(([date, value]) => ({ date: date.slice(5), value })),
+    total,
+    today: todayCount,
+    yesterday: yesterdayCount,
+    avgPerDay: Math.round(total / Math.max(days, 1)),
+    peakDay: peakDay ? { date: peakDay[0], count: peakDay[1] } : null,
   };
 };
 
-const loadFor = async (pathname: string): Promise<PageData> => {
+const loadFor = async (pathname: string, days: number): Promise<PageData> => {
   const lower = pathname.toLowerCase();
+  const since = sinceISO(days);
 
-  // ---- Public pages: tailored ----
   if (lower === "/commands") {
     const [{ data: cmds }, pv] = await Promise.all([
       supabase.from("commands").select("*").limit(1000),
-      pageViewsBlock("/commands"),
+      pageViewsBlock(days, "/commands"),
     ]);
     const list = cmds || [];
     const byCat: Record<string, number> = {};
     list.forEach((c: any) => { byCat[c.category || "General"] = (byCat[c.category || "General"] || 0) + 1; });
     const enabled = list.filter((c: any) => c.enabled).length;
+    const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     return {
       title: "Commands — insights",
       timeline: pv.timeline,
-      timelineLabel: "Page views (14d)",
-      series: Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value })),
+      timelineLabel: `Page views (${days}d)`,
+      series: sortedCats.map(([name, value]) => ({ name, value })),
       seriesLabel: "Commands per category",
-      pie: Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, value]) => ({ name, value })),
+      pie: sortedCats.slice(0, 6).map(([name, value]) => ({ name, value })),
       pieLabel: "Top categories",
       kpis: [
         { label: "Total commands", value: list.length },
-        { label: "Enabled", value: enabled },
+        { label: "Enabled", value: enabled, hint: `${list.length ? Math.round((enabled / list.length) * 100) : 0}% active` },
+        { label: "Top category", value: sortedCats[0]?.[0] || "—", hint: `${sortedCats[0]?.[1] || 0} commands` },
         { label: "Categories", value: Object.keys(byCat).length },
-        { label: "Page views (14d)", value: pv.total },
+        { label: `Views (${days}d)`, value: pv.total },
+        { label: "Today", value: pv.today, hint: `vs ${pv.yesterday} yesterday` },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Peak day", value: pv.peakDay ? pv.peakDay.count : 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
@@ -91,52 +115,65 @@ const loadFor = async (pathname: string): Promise<PageData> => {
   if (lower === "/blog") {
     const [{ data: posts }, pv] = await Promise.all([
       supabase.from("blog_posts").select("*").limit(500),
-      pageViewsBlock("/blog"),
+      pageViewsBlock(days, "/blog"),
     ]);
     const all = posts || [];
     const pub = all.filter((p: any) => p.published);
+    const recent = pub.filter((p: any) => p.published_at && p.published_at >= since).length;
     return {
       title: "Blog — insights",
       timeline: pv.timeline,
-      timelineLabel: "Blog page views (14d)",
+      timelineLabel: `Blog views (${days}d)`,
       pie: [{ name: "Published", value: pub.length }, { name: "Drafts", value: all.length - pub.length }],
       pieLabel: "Posts state",
       series: pub.slice(0, 8).map((p: any) => ({ name: p.title.slice(0, 18), value: 1 })),
+      seriesLabel: "Recent posts",
       kpis: [
         { label: "Total posts", value: all.length },
         { label: "Published", value: pub.length },
-        { label: "Page views (14d)", value: pv.total },
+        { label: `New (${days}d)`, value: recent },
+        { label: "Drafts", value: all.length - pub.length },
+        { label: `Views (${days}d)`, value: pv.total },
         { label: "Today", value: pv.today },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
 
   if (lower === "/status") {
     const [{ data: up }, { data: inc }, pv] = await Promise.all([
-      supabase.from("uptime_records").select("*").order("checked_at", { ascending: false }).limit(500),
-      supabase.from("downtime_incidents").select("*").order("started_at", { ascending: false }).limit(200),
-      pageViewsBlock("/status"),
+      supabase.from("uptime_records").select("*").gte("checked_at", since).order("checked_at", { ascending: false }).limit(2000),
+      supabase.from("downtime_incidents").select("*").gte("started_at", since).order("started_at", { ascending: false }).limit(500),
+      pageViewsBlock(days, "/status"),
     ]);
     const upRows = up || [];
     const online = upRows.filter((r: any) => r.status === "online").length;
     const offline = upRows.length - online;
     const incRows = inc || [];
+    const open = incRows.filter((r: any) => !r.resolved).length;
+    const totalDowntime = incRows.reduce((s: number, r: any) => s + (r.duration_seconds || 0), 0);
+    const avgResp = upRows.filter((r: any) => r.response_time_ms).reduce((s: number, r: any, _, a) => s + r.response_time_ms / a.length, 0);
     return {
       title: "Status — insights",
       timeline: pv.timeline,
-      timelineLabel: "Page views (14d)",
+      timelineLabel: `Page views (${days}d)`,
       pie: [{ name: "Online", value: online }, { name: "Offline", value: offline }],
       pieLabel: "Uptime checks",
       series: [
-        { name: "Open", value: incRows.filter((r: any) => !r.resolved).length },
+        { name: "Open", value: open },
         { name: "Resolved", value: incRows.filter((r: any) => r.resolved).length },
       ],
       seriesLabel: "Incidents",
       kpis: [
         { label: "Uptime %", value: upRows.length ? ((online / upRows.length) * 100).toFixed(2) + "%" : "—" },
         { label: "Incidents", value: incRows.length },
-        { label: "Open", value: incRows.filter((r: any) => !r.resolved).length },
-        { label: "Page views (14d)", value: pv.total },
+        { label: "Open now", value: open },
+        { label: "Total downtime", value: totalDowntime > 60 ? Math.round(totalDowntime / 60) + "m" : totalDowntime + "s" },
+        { label: "Avg response", value: avgResp ? Math.round(avgResp) + "ms" : "—" },
+        { label: `Views (${days}d)`, value: pv.total },
+        { label: "Today", value: pv.today },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
@@ -144,17 +181,18 @@ const loadFor = async (pathname: string): Promise<PageData> => {
   if (lower === "/docs") {
     const [{ data: faq }, pv] = await Promise.all([
       supabase.from("faq_entries").select("*"),
-      pageViewsBlock("/docs"),
+      pageViewsBlock(days, "/docs"),
     ]);
     return {
       title: "Docs — insights",
       timeline: pv.timeline,
-      timelineLabel: "Page views (14d)",
+      timelineLabel: `Page views (${days}d)`,
       kpis: [
         { label: "FAQ entries", value: (faq || []).length },
-        { label: "Page views (14d)", value: pv.total },
-        { label: "Last 7 days", value: pv.last7 },
-        { label: "Today", value: pv.today },
+        { label: `Views (${days}d)`, value: pv.total },
+        { label: "Today", value: pv.today, hint: `vs ${pv.yesterday} yesterday` },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
@@ -162,53 +200,55 @@ const loadFor = async (pathname: string): Promise<PageData> => {
   if (lower === "/about") {
     const [{ data: team }, pv] = await Promise.all([
       supabase.from("team_members").select("*"),
-      pageViewsBlock("/about"),
+      pageViewsBlock(days, "/about"),
     ]);
     return {
       title: "About — insights",
       timeline: pv.timeline,
-      timelineLabel: "Page views (14d)",
+      timelineLabel: `Page views (${days}d)`,
       kpis: [
         { label: "Team members", value: (team || []).length },
-        { label: "Page views (14d)", value: pv.total },
-        { label: "Last 7 days", value: pv.last7 },
+        { label: `Views (${days}d)`, value: pv.total },
         { label: "Today", value: pv.today },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
 
-  // Generic public page (home, support, privacy, terms, etc.)
   if (!lower.startsWith("/admin")) {
-    const pv = await pageViewsBlock();
+    const pv = await pageViewsBlock(days);
     const byPath: Record<string, number> = {};
     pv.rows.forEach((r: any) => { byPath[r.page_path] = (byPath[r.page_path] || 0) + r.view_count; });
-    const top = Object.entries(byPath).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, value]) => ({ name, value }));
+    const top = Object.entries(byPath).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value }));
     const thisPage = byPath[pathname] || 0;
     return {
       title: `Site analytics — ${pathname}`,
       timeline: pv.timeline,
-      timelineLabel: "All page views (14d)",
+      timelineLabel: `All views (${days}d)`,
       series: top,
       seriesLabel: "Top pages",
-      pie: top,
+      pie: top.slice(0, 6),
       pieLabel: "Traffic share",
       kpis: [
-        { label: "Total views (14d)", value: pv.total },
-        { label: "This page", value: thisPage },
-        { label: "Last 7 days", value: pv.last7 },
-        { label: "Today", value: pv.today },
+        { label: `Total (${days}d)`, value: pv.total },
+        { label: "This page", value: thisPage, hint: pv.total ? Math.round((thisPage / pv.total) * 100) + "% share" : "" },
+        { label: "Today", value: pv.today, hint: `vs ${pv.yesterday} yesterday` },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Unique pages", value: Object.keys(byPath).length },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
 
-  // ---- Admin pages ----
+  // ---- Admin ----
   if (lower.includes("/admin/analytics") || lower === "/admin/dashboard") {
-    const pv = await pageViewsBlock();
+    const pv = await pageViewsBlock(days);
     const byPath: Record<string, number> = {};
     pv.rows.forEach((r: any) => { byPath[r.page_path] = (byPath[r.page_path] || 0) + r.view_count; });
-    const top = Object.entries(byPath).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value }));
+    const top = Object.entries(byPath).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name, value }));
     return {
-      title: "Analytics — last 14 days",
+      title: `Analytics — last ${days} days`,
       timeline: pv.timeline,
       timelineLabel: "Total views per day",
       pie: top.slice(0, 6),
@@ -218,22 +258,28 @@ const loadFor = async (pathname: string): Promise<PageData> => {
       kpis: [
         { label: "Total views", value: pv.total },
         { label: "Unique pages", value: Object.keys(byPath).length },
-        { label: "Today", value: pv.today },
-        { label: "Last 7 days", value: pv.last7 },
+        { label: "Today", value: pv.today, hint: `vs ${pv.yesterday} yesterday` },
+        { label: "Avg/day", value: pv.avgPerDay },
+        { label: "Top page", value: (top[0]?.name || "—").slice(0, 14), hint: `${top[0]?.value || 0} views` },
+        { label: "Peak day", value: pv.peakDay?.count || 0, hint: pv.peakDay?.date.slice(5) },
       ],
     };
   }
 
   if (lower.includes("/admin/security") || lower.includes("login")) {
-    const { data } = await supabase.from("login_history").select("*").order("created_at", { ascending: false }).limit(500);
+    const { data } = await supabase.from("login_history").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
     const rows = data || [];
     const ok = rows.filter((r: any) => r.success).length;
     const fail = rows.length - ok;
     const byEmail: Record<string, number> = {};
-    rows.forEach((r: any) => { byEmail[r.email] = (byEmail[r.email] || 0) + 1; });
+    const byIP: Record<string, number> = {};
+    rows.forEach((r: any) => {
+      byEmail[r.email] = (byEmail[r.email] || 0) + 1;
+      if (r.ip_address) byIP[r.ip_address] = (byIP[r.ip_address] || 0) + 1;
+    });
     return {
-      title: "Login attempts — last 14 days",
-      timeline: bucketByDay(rows, "created_at"),
+      title: `Login attempts — last ${days} days`,
+      timeline: bucketByDay(rows, "created_at", days),
       timelineLabel: "Attempts per day",
       pie: [{ name: "Success", value: ok }, { name: "Failed", value: fail }],
       pieLabel: "Outcome",
@@ -244,44 +290,55 @@ const loadFor = async (pathname: string): Promise<PageData> => {
         { label: "Successful", value: ok },
         { label: "Failed", value: fail },
         { label: "Success rate", value: rows.length ? ((ok / rows.length) * 100).toFixed(1) + "%" : "—" },
+        { label: "Unique IPs", value: Object.keys(byIP).length },
+        { label: "Unique accounts", value: Object.keys(byEmail).length },
       ],
     };
   }
 
   if (lower.includes("/admin/monitoring")) {
     const [{ data: up }, { data: inc }, { data: err }] = await Promise.all([
-      supabase.from("uptime_records").select("*").order("checked_at", { ascending: false }).limit(500),
-      supabase.from("downtime_incidents").select("*").order("started_at", { ascending: false }).limit(200),
-      supabase.from("error_logs").select("*").order("created_at", { ascending: false }).limit(500),
+      supabase.from("uptime_records").select("*").gte("checked_at", since).order("checked_at", { ascending: false }).limit(2000),
+      supabase.from("downtime_incidents").select("*").gte("started_at", since).order("started_at", { ascending: false }).limit(500),
+      supabase.from("error_logs").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(2000),
     ]);
     const upRows = up || [];
     const online = upRows.filter((r: any) => r.status === "online").length;
     const offline = upRows.length - online;
+    const errRows = err || [];
+    const incRows = inc || [];
+    const bySeverity: Record<string, number> = {};
+    errRows.forEach((r: any) => { bySeverity[r.severity || "error"] = (bySeverity[r.severity || "error"] || 0) + 1; });
     return {
-      title: "Monitoring — last 14 days",
-      timeline: bucketByDay(err || [], "created_at"),
+      title: `Monitoring — last ${days} days`,
+      timeline: bucketByDay(errRows, "created_at", days),
       timelineLabel: "Errors per day",
       pie: [{ name: "Online", value: online }, { name: "Offline", value: offline }],
       pieLabel: "Uptime checks",
+      series: Object.entries(bySeverity).map(([name, value]) => ({ name, value })),
+      seriesLabel: "Errors by severity",
       kpis: [
-        { label: "Uptime checks", value: upRows.length },
         { label: "Uptime %", value: upRows.length ? ((online / upRows.length) * 100).toFixed(2) + "%" : "—" },
-        { label: "Incidents", value: (inc || []).length },
-        { label: "Errors", value: (err || []).length },
+        { label: "Checks", value: upRows.length },
+        { label: "Incidents", value: incRows.length },
+        { label: "Open", value: incRows.filter((r: any) => !r.resolved).length },
+        { label: "Errors", value: errRows.length },
+        { label: "Unresolved", value: errRows.filter((r: any) => !r.resolved).length },
       ],
     };
   }
 
   if (lower.includes("/admin/cases") || lower.includes("incident")) {
     const [{ data: inc }, { data: err }] = await Promise.all([
-      supabase.from("downtime_incidents").select("*").order("started_at", { ascending: false }).limit(300),
-      supabase.from("error_logs").select("*").order("created_at", { ascending: false }).limit(300),
+      supabase.from("downtime_incidents").select("*").gte("started_at", since).order("started_at", { ascending: false }).limit(500),
+      supabase.from("error_logs").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
     ]);
     const i = inc || [];
     const e = err || [];
+    const totalDowntime = i.reduce((s: number, r: any) => s + (r.duration_seconds || 0), 0);
     return {
-      title: "Incidents & errors — last 14 days",
-      timeline: bucketByDay([...i.map((r: any) => ({ created_at: r.started_at })), ...e], "created_at"),
+      title: `Incidents & errors — last ${days} days`,
+      timeline: bucketByDay([...i.map((r: any) => ({ created_at: r.started_at })), ...e], "created_at", days),
       timelineLabel: "Combined per day",
       pie: [
         { name: "Open incidents", value: i.filter((r: any) => !r.resolved).length },
@@ -294,20 +351,22 @@ const loadFor = async (pathname: string): Promise<PageData> => {
         { label: "Errors", value: e.length },
         { label: "Open", value: i.filter((r: any) => !r.resolved).length },
         { label: "Resolved", value: i.filter((r: any) => r.resolved).length },
+        { label: "Total downtime", value: totalDowntime > 60 ? Math.round(totalDowntime / 60) + "m" : totalDowntime + "s" },
+        { label: "Avg duration", value: i.length ? Math.round(totalDowntime / i.length / 60) + "m" : "—" },
       ],
     };
   }
 
   if (lower.includes("/admin/comms") || lower.includes("webhook")) {
-    const { data } = await supabase.from("webhook_send_log").select("*").order("created_at", { ascending: false }).limit(500);
+    const { data } = await supabase.from("webhook_send_log").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
     const rows = data || [];
     const totalOk = rows.reduce((s, r: any) => s + (r.succeeded || 0), 0);
     const totalFail = rows.reduce((s, r: any) => s + (r.failed || 0), 0);
     const byEvent: Record<string, number> = {};
     rows.forEach((r: any) => { byEvent[r.event_type] = (byEvent[r.event_type] || 0) + 1; });
     return {
-      title: "Webhook deliveries — last 14 days",
-      timeline: bucketByDay(rows, "created_at"),
+      title: `Webhook deliveries — last ${days} days`,
+      timeline: bucketByDay(rows, "created_at", days),
       timelineLabel: "Sends per day",
       pie: [{ name: "Succeeded", value: totalOk }, { name: "Failed", value: totalFail }],
       pieLabel: "Outcome",
@@ -318,18 +377,19 @@ const loadFor = async (pathname: string): Promise<PageData> => {
         { label: "Succeeded", value: totalOk },
         { label: "Failed", value: totalFail },
         { label: "Success rate", value: (totalOk + totalFail) ? ((totalOk / (totalOk + totalFail)) * 100).toFixed(1) + "%" : "—" },
+        { label: "Event types", value: Object.keys(byEvent).length },
+        { label: "Avg/day", value: Math.round(rows.length / Math.max(days, 1)) },
       ],
     };
   }
 
-  // Default: admin activity log
-  const { data } = await supabase.from("admin_activity_log").select("*").order("created_at", { ascending: false }).limit(500);
+  const { data } = await supabase.from("admin_activity_log").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
   const rows = data || [];
   const byAction: Record<string, number> = {};
   rows.forEach((r: any) => { byAction[r.action] = (byAction[r.action] || 0) + 1; });
   return {
-    title: "Admin activity — last 14 days",
-    timeline: bucketByDay(rows, "created_at"),
+    title: `Admin activity — last ${days} days`,
+    timeline: bucketByDay(rows, "created_at", days),
     timelineLabel: "Actions per day",
     series: Object.entries(byAction).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value })),
     seriesLabel: "By action",
@@ -338,6 +398,7 @@ const loadFor = async (pathname: string): Promise<PageData> => {
     kpis: [
       { label: "Actions", value: rows.length },
       { label: "Distinct types", value: Object.keys(byAction).length },
+      { label: "Avg/day", value: Math.round(rows.length / Math.max(days, 1)) },
     ],
   };
 };
@@ -355,44 +416,54 @@ const GraphicalView = () => {
   const [data, setData] = useState<PageData | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshSec, setRefreshSec] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [days, setDays] = useState(14);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [countdown, setCountdown] = useState(0);
   const location = useLocation();
   const timerRef = useRef<number | null>(null);
+  const tickRef = useRef<number | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const d = await loadFor(location.pathname);
+    const d = await loadFor(location.pathname, days);
     setData(d);
     setLastUpdated(new Date());
+    setCountdown(refreshSec);
     setLoading(false);
-  }, [location.pathname]);
+  }, [location.pathname, days, refreshSec]);
+
+  useEffect(() => { if (open) refresh(); }, [open, refresh]);
 
   useEffect(() => {
-    if (!open) return;
-    refresh();
-  }, [open, refresh]);
-
-  useEffect(() => {
-    if (!open || refreshSec === 0) {
-      if (timerRef.current) { window.clearInterval(timerRef.current); timerRef.current = null; }
-      return;
-    }
+    if (timerRef.current) { window.clearInterval(timerRef.current); timerRef.current = null; }
+    if (tickRef.current) { window.clearInterval(tickRef.current); tickRef.current = null; }
+    if (!open || refreshSec === 0 || paused) return;
     timerRef.current = window.setInterval(refresh, refreshSec * 1000);
-    return () => { if (timerRef.current) window.clearInterval(timerRef.current); };
-  }, [open, refreshSec, refresh]);
+    setCountdown(refreshSec);
+    tickRef.current = window.setInterval(() => setCountdown(c => (c <= 1 ? refreshSec : c - 1)), 1000);
+    return () => {
+      if (timerRef.current) window.clearInterval(timerRef.current);
+      if (tickRef.current) window.clearInterval(tickRef.current);
+    };
+  }, [open, refreshSec, paused, refresh]);
 
   if (location.pathname === "/admin") return null;
+
+  const isAdmin = location.pathname.startsWith("/admin");
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        aria-label="Graphical view"
-        title="Graphical view of this page"
-        className="fixed top-1/2 -translate-y-1/2 right-0 z-[55] flex items-center gap-1.5 pl-2.5 pr-3 py-2 rounded-l-lg bg-primary/90 text-primary-foreground shadow-[0_0_20px_hsl(var(--primary)/0.4)] hover:pl-3 hover:pr-4 transition-all text-xs font-semibold backdrop-blur"
+        aria-label="Graphical view of this page"
+        title="View this page as charts"
+        className={`fixed z-[55] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/15 hover:bg-primary/25 text-primary border border-primary/40 backdrop-blur shadow-[0_0_20px_hsl(var(--primary)/0.25)] hover:shadow-[0_0_28px_hsl(var(--primary)/0.45)] transition-all text-xs font-semibold ${
+          isAdmin ? "top-4 right-6" : "top-20 right-4 md:right-6"
+        }`}
       >
         <BarChart3 size={14} />
-        <span className="hidden md:inline">Graphical view</span>
+        <span>Charts</span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -404,21 +475,48 @@ const GraphicalView = () => {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex items-center gap-2 flex-wrap text-xs border-b border-border/40 pb-3">
-            <Button size="sm" variant="outline" onClick={refresh} disabled={loading} className="h-7">
-              <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
-            </Button>
-            <span className="text-muted-foreground">Auto:</span>
-            {REFRESH_OPTIONS.map(o => (
-              <button
-                key={o.value}
-                onClick={() => setRefreshSec(o.value)}
-                className={`px-2 py-1 rounded border transition-colors ${refreshSec === o.value ? "bg-primary text-primary-foreground border-primary" : "border-border/40 hover:bg-muted/50"}`}
-              >
-                {o.label}
-              </button>
-            ))}
-            {lastUpdated && <span className="ml-auto text-muted-foreground">Updated {lastUpdated.toLocaleTimeString()}</span>}
+          {/* Controls */}
+          <div className="flex flex-col gap-2 border-b border-border/40 pb-3 text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-muted-foreground font-semibold">Range:</span>
+              {TIME_RANGES.map(r => (
+                <button
+                  key={r.label}
+                  onClick={() => setDays(r.days)}
+                  className={`px-2.5 py-1 rounded border transition-colors ${days === r.days ? "bg-primary text-primary-foreground border-primary" : "border-border/40 hover:bg-muted/50"}`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" variant="outline" onClick={refresh} disabled={loading} className="h-7">
+                <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
+              </Button>
+              <span className="text-muted-foreground font-semibold">Auto:</span>
+              {REFRESH_OPTIONS.map(o => (
+                <button
+                  key={o.value}
+                  onClick={() => { setRefreshSec(o.value); setPaused(false); }}
+                  className={`px-2 py-1 rounded border transition-colors ${refreshSec === o.value ? "bg-primary text-primary-foreground border-primary" : "border-border/40 hover:bg-muted/50"}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+              {refreshSec > 0 && (
+                <button
+                  onClick={() => setPaused(p => !p)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border/40 hover:bg-muted/50"
+                  title={paused ? "Resume" : "Pause"}
+                >
+                  {paused ? <Play size={11} /> : <Pause size={11} />} {paused ? "Resume" : "Pause"}
+                </button>
+              )}
+              {refreshSec > 0 && !paused && (
+                <span className="text-muted-foreground">next in {countdown}s</span>
+              )}
+              {lastUpdated && <span className="ml-auto text-muted-foreground">Updated {lastUpdated.toLocaleTimeString()}</span>}
+            </div>
           </div>
 
           {loading && !data && <div className="py-12 text-center text-sm text-muted-foreground animate-pulse">Loading charts…</div>}
@@ -429,8 +527,9 @@ const GraphicalView = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {data.kpis.map(k => (
                     <div key={k.label} className="glass rounded-xl p-3 border border-border/40">
-                      <div className="text-2xl font-bold text-primary">{typeof k.value === "number" ? k.value.toLocaleString() : k.value}</div>
-                      <div className="text-xs text-muted-foreground">{k.label}</div>
+                      <div className="text-xl font-bold text-primary truncate">{typeof k.value === "number" ? k.value.toLocaleString() : k.value}</div>
+                      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{k.label}</div>
+                      {k.hint && <div className="text-[10px] text-muted-foreground/70 mt-0.5">{k.hint}</div>}
                     </div>
                   ))}
                 </div>
