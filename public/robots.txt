@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://galliumweb.lovable.app/sitemap.xml
-Host: https://galliumweb.lovable.app
+Sitemap: https://galliumdc.vercel.app/sitemap.xml
+Host: https://galliumdc.vercel.app

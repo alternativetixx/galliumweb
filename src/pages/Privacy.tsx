@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Shield, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import PageSeo from "@/components/PageSeo";
 
 const Privacy = () => {
   const [activeTab, setActiveTab] = useState<"website" | "bot">("website");
@@ -17,6 +18,12 @@ const Privacy = () => {
 
   return (
     <div className="min-h-screen pt-24 pb-16">
+      <PageSeo
+        pageKey="privacy"
+        title="Privacy Policy — How Gallium Collects, Uses and Protects Your Data"
+        description="Read the Gallium Privacy Policy to understand exactly what data we collect on the website and through the Discord bot, why we collect it, how it is stored, who can access it, your rights as a user, and how to request deletion of your data."
+        path="/privacy"
+      />
       <div className="container mx-auto px-4 max-w-3xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
           <motion.div

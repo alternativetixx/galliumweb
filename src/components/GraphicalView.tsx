@@ -3,11 +3,14 @@ import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { BarChart3, RefreshCw, X, Pause, Play } from "lucide-react";
+import { BarChart3, RefreshCw, X, Pause, Play, Download, FileImage, FileText } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
 } from "recharts";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import { toast } from "sonner";
 
 type Series = { name: string; value: number };
 type TimePoint = { date: string; value: number };
@@ -420,9 +423,12 @@ const GraphicalView = () => {
   const [days, setDays] = useState(14);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [exporting, setExporting] = useState(false);
   const location = useLocation();
   const timerRef = useRef<number | null>(null);
   const tickRef = useRef<number | null>(null);
+  const bundleRef = useRef<HTMLDivElement | null>(null);
+  const chartRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -451,6 +457,126 @@ const GraphicalView = () => {
   if (location.pathname === "/admin") return null;
 
   const isAdmin = location.pathname.startsWith("/admin");
+
+  const safeName = (s: string) => s.replace(/[^a-z0-9-_]+/gi, "_").slice(0, 60) || "chart";
+  const slugTitle = safeName(data?.title || location.pathname);
+
+  const captureNode = async (node: HTMLElement) => {
+    const bg = getComputedStyle(document.body).backgroundColor || "#0b0b14";
+    return html2canvas(node, { backgroundColor: bg, scale: 2, useCORS: true, logging: false });
+  };
+
+  const exportChartPNG = async (key: string, label: string) => {
+    const node = chartRefs.current[key];
+    if (!node) return;
+    try {
+      setExporting(true);
+      const canvas = await captureNode(node);
+      const link = document.createElement("a");
+      link.download = `${slugTitle}_${safeName(label)}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      toast.success("Chart exported as PNG");
+    } catch (e) {
+      toast.error("Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const exportChartPDF = async (key: string, label: string) => {
+    const node = chartRefs.current[key];
+    if (!node) return;
+    try {
+      setExporting(true);
+      const canvas = await captureNode(node);
+      const img = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height + 60] });
+      pdf.setFontSize(14);
+      pdf.text(`${data?.title || "Chart"} — ${label}`, 20, 30);
+      pdf.addImage(img, "PNG", 0, 50, canvas.width, canvas.height);
+      pdf.save(`${slugTitle}_${safeName(label)}.pdf`);
+      toast.success("Chart exported as PDF");
+    } catch {
+      toast.error("Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const exportBundlePDF = async () => {
+    if (!bundleRef.current) return;
+    try {
+      setExporting(true);
+      const entries = Object.entries(chartRefs.current).filter(([, n]) => !!n) as [string, HTMLDivElement][];
+      const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      pdf.setFontSize(18);
+      pdf.text(data?.title || "Charts", 24, 32);
+      pdf.setFontSize(10);
+      pdf.text(`Generated ${new Date().toLocaleString()} • Range ${days}d`, 24, 50);
+      let y = 70;
+      for (let i = 0; i < entries.length; i++) {
+        const [key, node] = entries[i];
+        const canvas = await captureNode(node);
+        const ratio = canvas.height / canvas.width;
+        const w = pageW - 48;
+        const h = w * ratio;
+        if (y + h > pageH - 24) { pdf.addPage(); y = 32; }
+        pdf.setFontSize(11);
+        pdf.text(key, 24, y - 6);
+        pdf.addImage(canvas.toDataURL("image/png"), "PNG", 24, y, w, h);
+        y += h + 30;
+      }
+      pdf.save(`${slugTitle}_charts.pdf`);
+      toast.success("Chart bundle exported");
+    } catch {
+      toast.error("Bundle export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const exportBundlePNG = async () => {
+    if (!bundleRef.current) return;
+    try {
+      setExporting(true);
+      const canvas = await captureNode(bundleRef.current);
+      const link = document.createElement("a");
+      link.download = `${slugTitle}_charts.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      toast.success("All charts exported as PNG");
+    } catch {
+      toast.error("Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const ChartCard = ({ id, label, children }: { id: string; label: string; children: React.ReactNode }) => (
+    <div ref={el => { chartRefs.current[id] = el; }} className="glass rounded-xl p-4 border border-border/40 relative group">
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-xs font-semibold text-muted-foreground">{label}</div>
+        <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity" data-html2canvas-ignore="true">
+          <button
+            onClick={() => exportChartPNG(id, label)}
+            disabled={exporting}
+            className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-border/40 hover:bg-muted/50"
+            title="Export as PNG"
+          ><FileImage size={10} /> PNG</button>
+          <button
+            onClick={() => exportChartPDF(id, label)}
+            disabled={exporting}
+            className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-border/40 hover:bg-muted/50"
+            title="Export as PDF"
+          ><FileText size={10} /> PDF</button>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
 
   return (
     <>
@@ -517,14 +643,28 @@ const GraphicalView = () => {
               )}
               {lastUpdated && <span className="ml-auto text-muted-foreground">Updated {lastUpdated.toLocaleTimeString()}</span>}
             </div>
+            <div className="flex items-center gap-2 flex-wrap" data-html2canvas-ignore="true">
+              <span className="text-muted-foreground font-semibold">Export all:</span>
+              <button
+                onClick={exportBundlePNG}
+                disabled={exporting || !data}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border/40 hover:bg-muted/50 disabled:opacity-50"
+              ><FileImage size={11} /> PNG</button>
+              <button
+                onClick={exportBundlePDF}
+                disabled={exporting || !data}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border/40 hover:bg-muted/50 disabled:opacity-50"
+              ><Download size={11} /> PDF bundle</button>
+              {exporting && <span className="text-muted-foreground animate-pulse">Exporting…</span>}
+            </div>
           </div>
 
           {loading && !data && <div className="py-12 text-center text-sm text-muted-foreground animate-pulse">Loading charts…</div>}
 
           {data && (
-            <div className="space-y-4 animate-fade-in pt-2">
+            <div ref={bundleRef} className="space-y-4 animate-fade-in pt-2">
               {data.kpis && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div ref={el => { chartRefs.current["KPIs"] = el; }} className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {data.kpis.map(k => (
                     <div key={k.label} className="glass rounded-xl p-3 border border-border/40">
                       <div className="text-xl font-bold text-primary truncate">{typeof k.value === "number" ? k.value.toLocaleString() : k.value}</div>
@@ -536,8 +676,7 @@ const GraphicalView = () => {
               )}
 
               {data.timeline && data.timeline.length > 0 && (
-                <div className="glass rounded-xl p-4 border border-border/40">
-                  <div className="text-xs font-semibold mb-2 text-muted-foreground">{data.timelineLabel || "Timeline"}</div>
+                <ChartCard id="timeline-area" label={data.timelineLabel || "Timeline"}>
                   <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={data.timeline}>
                       <defs>
@@ -553,13 +692,12 @@ const GraphicalView = () => {
                       <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" fill="url(#gv-area)" strokeWidth={2} isAnimationActive />
                     </AreaChart>
                   </ResponsiveContainer>
-                </div>
+                </ChartCard>
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {data.series && data.series.length > 0 && (
-                  <div className="glass rounded-xl p-4 border border-border/40">
-                    <div className="text-xs font-semibold mb-2 text-muted-foreground">{data.seriesLabel || "Breakdown"}</div>
+                  <ChartCard id="series-bar" label={data.seriesLabel || "Breakdown"}>
                     <ResponsiveContainer width="100%" height={240}>
                       <BarChart data={data.series}>
                         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -569,12 +707,11 @@ const GraphicalView = () => {
                         <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} isAnimationActive />
                       </BarChart>
                     </ResponsiveContainer>
-                  </div>
+                  </ChartCard>
                 )}
 
                 {data.pie && data.pie.length > 0 && (
-                  <div className="glass rounded-xl p-4 border border-border/40">
-                    <div className="text-xs font-semibold mb-2 text-muted-foreground">{data.pieLabel || "Distribution"}</div>
+                  <ChartCard id="pie-distribution" label={data.pieLabel || "Distribution"}>
                     <ResponsiveContainer width="100%" height={240}>
                       <PieChart>
                         <Pie data={data.pie} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} label isAnimationActive>
@@ -584,13 +721,12 @@ const GraphicalView = () => {
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                       </PieChart>
                     </ResponsiveContainer>
-                  </div>
+                  </ChartCard>
                 )}
               </div>
 
               {data.timeline && data.timeline.length > 0 && (
-                <div className="glass rounded-xl p-4 border border-border/40">
-                  <div className="text-xs font-semibold mb-2 text-muted-foreground">Trend (line)</div>
+                <ChartCard id="trend-line" label="Trend (line)">
                   <ResponsiveContainer width="100%" height={180}>
                     <LineChart data={data.timeline}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -600,7 +736,7 @@ const GraphicalView = () => {
                       <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} isAnimationActive />
                     </LineChart>
                   </ResponsiveContainer>
-                </div>
+                </ChartCard>
               )}
             </div>
           )}

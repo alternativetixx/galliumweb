@@ -7,6 +7,7 @@ type PageSeoProps = {
   description: string;
   path: string;
   ogImage?: string;
+  jsonLd?: Record<string, any> | Record<string, any>[];
 };
 
 const DEFAULT_SITE_URL = "https://galliumdc.vercel.app";
@@ -33,9 +34,10 @@ const setCanonical = (href: string) => {
 
 const normalizePath = (path: string) => (path.startsWith("/") ? path : `/${path}`);
 
-const PageSeo = ({ pageKey, title, description, path, ogImage }: PageSeoProps) => {
+const PageSeo = ({ pageKey, title, description, path, ogImage, jsonLd }: PageSeoProps) => {
   useEffect(() => {
     let alive = true;
+    const injectedIds: string[] = [];
 
     const apply = async () => {
       const { data } = await supabase
@@ -66,14 +68,32 @@ const PageSeo = ({ pageKey, title, description, path, ogImage }: PageSeoProps) =
       setMetaTag('meta[name="twitter:description"]', "name", "twitter:description", finalDescription);
       setMetaTag('meta[name="twitter:image"]', "name", "twitter:image", image);
       setCanonical(finalUrl);
+
+      // Per-page JSON-LD injection (cleaned up on unmount)
+      if (jsonLd) {
+        const arr = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+        arr.forEach((obj, i) => {
+          const id = `pageseo-jsonld-${pageKey}-${i}`;
+          let el = document.getElementById(id) as HTMLScriptElement | null;
+          if (!el) {
+            el = document.createElement("script");
+            el.type = "application/ld+json";
+            el.id = id;
+            document.head.appendChild(el);
+          }
+          el.text = JSON.stringify(obj);
+          injectedIds.push(id);
+        });
+      }
     };
 
     apply();
 
     return () => {
       alive = false;
+      injectedIds.forEach(id => document.getElementById(id)?.remove());
     };
-  }, [description, pageKey, path, title, ogImage]);
+  }, [description, pageKey, path, title, ogImage, jsonLd]);
 
   return null;
 };

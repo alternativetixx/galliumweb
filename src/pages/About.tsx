@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Heart, Code, Shield, Sparkles } from "lucide-react";
+import PageSeo from "@/components/PageSeo";
 
 const values = [
   { icon: Heart, title: "Community First", desc: "Built with love for Discord communities around the world." },
@@ -10,6 +11,12 @@ const values = [
 
 const About = () => (
   <div className="min-h-screen pt-24 pb-16">
+    <PageSeo
+      pageKey="about"
+      title="About Gallium — The Story Behind a Free, Community-First Discord Bot"
+      description="Learn about Gallium: a passion project built to make Discord servers safer, smarter, and more fun. Discover our mission, our community-first values, our commitment to privacy and transparency, and how we ship updates based on real user feedback."
+      path="/about"
+    />
     <div className="container mx-auto px-4 max-w-3xl">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold mb-4">
