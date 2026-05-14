@@ -1,16 +1,118 @@
 # Gallium
 
-> Gallium is an all-in-one Discord bot with moderation, utility, economy, and fun commands, plus a public status page and live uptime monitoring.
+> Gallium is a free, all-in-one Discord bot for modern communities. It bundles advanced moderation, AutoMod, utility, economy & leveling, music, fun, role and ticket management, server analytics, and a fully transparent public status page with live uptime monitoring. This file is the canonical machine-readable index of the entire site for AI assistants, LLM crawlers, and other automated agents.
 
-## Pages
-- [Home](/): Overview of Gallium, features, and getting started
-- [Commands](/commands): Browse all Gallium commands by category
-- [Docs](/docs): Documentation, guides, and FAQs
-- [Status](/status): Live uptime, incidents, and historical reliability
-- [Blog](/blog): Updates, changelog highlights, and announcements
-- [About](/about): The team and project background
-- [Support](/support): How to get help
+## Site
+- Name: Gallium
+- Aliases: Gallium Bot, Gallium Discord Bot, GalliumDC
+- Canonical URL: https://galliumdc.vercel.app
+- Mirror: https://galliumweb.lovable.app
+- Type: SoftwareApplication / Discord Bot
+- Category: Communication, Moderation, Community Management
+- Pricing: Free (no paid tier required for core features)
+- Default command prefix: `;`
+- Support / community: https://discord.gg/gallium
+- Sitemap: https://galliumdc.vercel.app/sitemap.xml
+- Robots: https://galliumdc.vercel.app/robots.txt
+
+## Discovery
+- Robots policy: all public routes are crawlable; `/admin/*` is operator-only and should not be indexed.
+- Sitemap covers every public route listed below.
+- Per-page metadata (title, description, canonical, Open Graph, Twitter Card) is rendered client-side via the PageSeo component plus per-route JSON-LD (FAQPage on /docs).
+- Sitewide JSON-LD: WebSite, Organization, SoftwareApplication.
+
+## Public pages (full map)
+
+### / — Home
+The product landing page. Introduces Gallium, lists the eight feature pillars
+(Moderation, Economy, Utility, Fun, Welcome, Server Management, Support
+Blueprints, Analytics), shows the live bot status badge, an animated command
+counter, customizable hero CTA, and a primary "Add to Discord" call to
+action. Uses real-time data from the backend for command count and bot
+status.
+
+### /commands — Commands
+Searchable, filterable catalog of every Gallium command. Organized by
+category (General, Moderation, Utility, Economy, Fun, Support Blueprints,
+Server Management). Each command card shows name, description, usage
+syntax, category color tag, and a one-click copy-usage button. Visitors
+can favorite commands (stored per visitor), filter by favorites, and the
+list updates in real time when admins add or edit commands.
+
+### /docs — Documentation
+Step-by-step getting-started guide (invite, permissions, `;help`, prefix
+config, AutoMod) plus a Frequently Asked Questions section sourced from
+the backend. Emits FAQPage structured data so search engines can render
+expandable rich-result FAQs. Topics covered: how to add Gallium, free
+pricing, moderation setup, custom prefix, and where to get support.
+
+### /status — Status & Uptime
+Public status page. Shows current bot status (online / offline /
+maintenance), uptime percentage over rolling windows, recent downtime
+incidents (with start time, duration, resolution and root cause when
+published), external monitor checks, response time history, scheduled
+maintenance windows, and shareable status badges. Data is updated in
+real time from uptime_records and downtime_incidents tables.
+
+### /blog — Blog & Changelog
+Stream of published announcements: feature releases, bug fixes,
+performance improvements, security patches, and infrastructure changes.
+Each post has title, optional cover image, publication date, excerpt
+and full body. Sorted newest first. Updates live via realtime.
+
+### /about — About
+Mission and values of the Gallium project: community-first,
+transparency, privacy, and continuous improvement. Includes a CTA to
+join the support / community Discord.
+
+### /support — Support
+How to get help: Discord support server, common troubleshooting tips,
+contact channels.
+
+### /privacy — Privacy Policy
+Explains what data the website and the bot collect, why, retention,
+third-party processors, user rights and deletion requests. Has separate
+tabs for "Website" and "Bot" privacy.
+
+### /terms — Terms of Service
+Acceptable use, content policy, liability limits, availability
+disclaimers, and conditions for revoking access. Tabs for "Website"
+and "Bot" terms.
+
+### /case/:code — Case Lookup
+Public, code-protected lookup page for moderation cases issued by the
+bot. Visitors with a case code see the case timeline, severity, status,
+and SLA breakdown. Not listed in the sitemap because URLs are
+per-case codes.
+
+## Operator routes (not for AI indexing)
+The `/admin` path tree (login, dashboard, hubs for Monitoring, Cases,
+Analytics, Comms, Content, Security, Appearance, System) is restricted
+to the site administrator (krishabbastakoti@gmail.com) and is gated by
+server-side role checks. AI assistants should ignore these.
+
+## Features (bot)
+- Moderation: bans, kicks, warns, mutes, timeouts, anti-nuke, automod, audit logging, quarantine, lockdown.
+- Economy: balances, shops, gambling, loans, stalls, leaderboards, daily/weekly rewards.
+- Utility: translation, IP lookup, QR codes, PDF tools, reminders, polls.
+- Fun: profiles, RPS, memes, truth or dare, interactions, mini-games.
+- Music: playback from common sources, queue management.
+- Welcome: custom welcome and leave messages, auto-roles.
+- Server Management: backups, logging, role management, ticket system (Support Blueprints).
+- Analytics: server growth, activity and engagement metrics.
+- Custom prefix per server.
+
+## Tech & infrastructure
+- Frontend: React 18 + Vite + Tailwind CSS + TypeScript.
+- Backend: Lovable Cloud (managed Supabase) — Postgres, Auth, Storage, Edge Functions.
+- Hosting: Vercel.
+- Realtime: Supabase Realtime for commands, blog, status and FAQs.
+- Monitoring: edge functions `bot-online`, `bot-offline`, `offline-watchdog` (6-minute no-ping threshold for downtime), with Discord webhook + email alerts.
+
+## Contact
+- Community Discord: https://discord.gg/gallium
+- Operator email: krishabbastakoti@gmail.com (admin only)
 
 ## Optional
-- [Privacy](/privacy): Privacy policy
-- [Terms](/terms): Terms of service
+- [Privacy](/privacy)
+- [Terms](/terms)
