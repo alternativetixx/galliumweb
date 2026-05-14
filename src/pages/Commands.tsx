@@ -4,6 +4,7 @@ import { Search, Terminal, Star, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import PageSeo from "@/components/PageSeo";
 
 const getVisitorId = () => {
   let id = localStorage.getItem("visitor_id");
@@ -91,6 +92,12 @@ const Commands = () => {
 
   return (
     <div className="min-h-screen pt-24 pb-16 relative">
+      <PageSeo
+        pageKey="commands"
+        title="All Gallium Commands — Moderation, Utility, Economy, Fun, Music & More"
+        description="Browse the complete list of Gallium Discord bot commands across moderation, automod, utility, economy, leveling, music, role management and fun categories. Search, filter, copy usage, and discover new tools to power up your server."
+        path="/commands"
+      />
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
