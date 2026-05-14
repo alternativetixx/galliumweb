@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import BotStatusBadge from "@/components/BotStatusBadge";
 import AnimatedCounter from "@/components/AnimatedCounter";
+import PageSeo from "@/components/PageSeo";
 
 const features = [
   { icon: Shield, title: "Moderation", desc: "Auto-mod, bans, kicks, warns, anti-nuke and more to keep your server safe.", color: "from-red-500/20 to-orange-500/20", borderColor: "hover:border-red-500/40" },
@@ -68,6 +69,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative">
+      <PageSeo
+        pageKey="home"
+        title="Gallium — The Free All-in-One Discord Bot for Moderation, Economy, Utility, Music & Fun"
+        description="Gallium is a powerful free Discord bot built for modern communities. Get advanced moderation and AutoMod, a complete economy with shops and gambling, utility tools like translation and IP lookup, music playback, fun games, role and ticket management, and a public status page with live uptime — all in one bot."
+        path="/"
+      />
       {/* Animated background elements */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-20" />
