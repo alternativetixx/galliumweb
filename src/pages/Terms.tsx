@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FileText, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import PageSeo from "@/components/PageSeo";
 
 const Terms = () => {
   const [activeTab, setActiveTab] = useState<"website" | "bot">("website");
@@ -17,6 +18,12 @@ const Terms = () => {
 
   return (
     <div className="min-h-screen pt-24 pb-16">
+      <PageSeo
+        pageKey="terms"
+        title="Terms of Service — Rules for Using Gallium and the Gallium Discord Bot"
+        description="Review the Gallium Terms of Service: acceptable use of the website and the Discord bot, account responsibilities, content policies, limitations of liability, service availability and the conditions under which access may be revoked."
+        path="/terms"
+      />
       <div className="container mx-auto px-4 max-w-3xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
           <motion.div
