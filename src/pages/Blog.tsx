@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Newspaper } from "lucide-react";
+import PageSeo from "@/components/PageSeo";
 
 const Blog = () => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -17,6 +18,12 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen pt-24 pb-16 relative">
+      <PageSeo
+        pageKey="blog"
+        title="Gallium Blog & Changelog — Updates, Releases and Announcements"
+        description="Read the latest news from the Gallium team: new features, bug fixes, performance improvements, security updates, infrastructure changes and product announcements for the Gallium Discord bot. Stay current with every release."
+        path="/blog"
+      />
       <div className="container mx-auto px-4 max-w-4xl relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/30 mb-6">
