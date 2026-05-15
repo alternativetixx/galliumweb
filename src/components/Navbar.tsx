@@ -80,7 +80,7 @@ const Navbar = () => {
             transition={{ duration: 0.5 }}
           >
             {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-cover rounded-xl" />
+              <img src={logoUrl} alt="Gallium Logo" className="w-full h-full object-cover rounded-xl" />
             ) : (
               <span className="text-primary font-black text-sm">G</span>
             )}
@@ -128,7 +128,12 @@ const Navbar = () => {
           </motion.a>
         </div>
 
-        <button onClick={() => setOpen(!open)} className="md:hidden text-foreground">
+        <button
+          onClick={() => setOpen(!open)}
+          className="md:hidden text-foreground"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={open}
+        >
           <AnimatePresence mode="wait">
             {open ? (
               <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
