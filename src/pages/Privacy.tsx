@@ -62,7 +62,7 @@ const Privacy = () => {
             </p>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">1. Information We Collect</h3>
+              <h2 className="text-foreground font-bold mb-2">1. Information We Collect</h2>
               <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                 <li><strong className="text-foreground">Technical Data:</strong> IP address, browser type, device type, operating system.</li>
                 <li><strong className="text-foreground">Usage Data:</strong> Pages visited, clicks, navigation patterns.</li>
@@ -72,7 +72,7 @@ const Privacy = () => {
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">2. How We Use Your Information</h3>
+              <h2 className="text-foreground font-bold mb-2">2. How We Use Your Information</h2>
               <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                 <li>Provide and improve website functionality.</li>
                 <li>Monitor performance and security.</li>
@@ -82,22 +82,22 @@ const Privacy = () => {
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">3. Legal Basis for Processing (GDPR)</h3>
+              <h2 className="text-foreground font-bold mb-2">3. Legal Basis for Processing (GDPR)</h2>
               <p className="text-muted-foreground">If you are in the EEA: Consent (cookies, analytics, ads), Legitimate Interests (security), Contract Performance (services).</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">4. Cookies and Tracking</h3>
+              <h2 className="text-foreground font-bold mb-2">4. Cookies and Tracking</h2>
               <p className="text-muted-foreground">We use cookies for essential site functionality, analytics (Google Analytics), and advertising (Google AdSense). You can control settings via our cookie banner or browser.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">5. Third-Party Services</h3>
+              <h2 className="text-foreground font-bold mb-2">5. Third-Party Services</h2>
               <p className="text-muted-foreground">Analytics, advertising, and security providers may collect data in line with their policies.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">6. Your Rights</h3>
+              <h2 className="text-foreground font-bold mb-2">6. Your Rights</h2>
               <p className="text-muted-foreground">
                 You can request access, correction, deletion, or withdraw consent for data processing. Contact us at{" "}
                 <a href="mailto:gallium.bot@gmail.com" className="text-primary hover:underline">gallium.bot@gmail.com</a>.
@@ -105,12 +105,12 @@ const Privacy = () => {
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">7. Children's Privacy</h3>
+              <h2 className="text-foreground font-bold mb-2">7. Children's Privacy</h2>
               <p className="text-muted-foreground">The website is not for users under 13. We do not knowingly collect their data.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">8. Changes to This Policy</h3>
+              <h2 className="text-foreground font-bold mb-2">8. Changes to This Policy</h2>
               <p className="text-muted-foreground">Updates will be posted here with a new effective date.</p>
             </div>
           </motion.div>

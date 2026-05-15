@@ -62,7 +62,7 @@ const Terms = () => {
             </p>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">1. Use of the Website</h3>
+              <h2 className="text-foreground font-bold mb-2">1. Use of the Website</h2>
               <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
                 <li>Use the site only for lawful purposes.</li>
                 <li>Do not disrupt website operations.</li>
@@ -71,32 +71,32 @@ const Terms = () => {
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">2. Content and Services</h3>
+              <h2 className="text-foreground font-bold mb-2">2. Content and Services</h2>
               <p className="text-muted-foreground">Content is for informational and entertainment purposes. We may change or remove features without notice.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">3. Advertising & Links</h3>
+              <h2 className="text-foreground font-bold mb-2">3. Advertising & Links</h2>
               <p className="text-muted-foreground">We may show third-party ads. We are not responsible for external sites or their practices.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">4. Intellectual Property</h3>
+              <h2 className="text-foreground font-bold mb-2">4. Intellectual Property</h2>
               <p className="text-muted-foreground">All site content is owned by GalliumDC unless otherwise stated. No copying or redistribution without permission.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">5. Limitation of Liability</h3>
+              <h2 className="text-foreground font-bold mb-2">5. Limitation of Liability</h2>
               <p className="text-muted-foreground">We are not responsible for damages, data loss, downtime, or external content issues.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">6. Privacy</h3>
+              <h2 className="text-foreground font-bold mb-2">6. Privacy</h2>
               <p className="text-muted-foreground">Your use of the site is subject to our Privacy Policy.</p>
             </div>
 
             <div>
-              <h3 className="text-foreground font-bold mb-2">7. Changes to Terms</h3>
+              <h2 className="text-foreground font-bold mb-2">7. Changes to Terms</h2>
               <p className="text-muted-foreground">We may update these terms at any time. Continued use means you accept the updated terms.</p>
             </div>
           </motion.div>
