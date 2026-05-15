@@ -228,10 +228,10 @@ const Commands = () => {
                     <div className="flex items-start justify-between mb-3 gap-2">
                       <code className="text-primary font-mono font-bold text-base flex-1 min-w-0 truncate">{cmd.name}</code>
                       <div className="flex items-center gap-1 shrink-0">
-                        <button onClick={() => copyCmd(cmd.name, cmd.id)} className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Copy">
+                       <button onClick={() => copyCmd(cmd.name, cmd.id)} aria-label={`Copy command ${cmd.name}`} className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Copy">
                           {copied === cmd.id ? <Check size={12} /> : <Copy size={12} />}
                         </button>
-                        <button onClick={() => toggleFav(cmd.id)} className="p-1.5 rounded-lg hover:bg-[hsl(var(--neon-orange))]/10 transition-colors" title="Favorite">
+                       <button onClick={() => toggleFav(cmd.id)} aria-label={`Toggle favorite for ${cmd.name}`} className="p-1.5 rounded-lg hover:bg-[hsl(var(--neon-orange))]/10 transition-colors" title="Favorite">
                           <Star size={12} className={favs.has(cmd.id) ? "fill-[hsl(var(--neon-orange))] text-[hsl(var(--neon-orange))]" : "text-muted-foreground"} />
                         </button>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r ${colors} font-semibold uppercase tracking-wider`}>{cmd.category}</span>

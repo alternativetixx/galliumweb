@@ -40,7 +40,7 @@ const About = () => (
             <motion.div whileHover={{ rotate: 10 }}>
               <v.icon className="w-8 h-8 text-primary mb-3" />
             </motion.div>
-            <h3 className="font-semibold text-foreground mb-1">{v.title}</h3>
+            <h2 className="font-semibold text-foreground mb-1">{v.title}</h2>
             <p className="text-sm text-muted-foreground">{v.desc}</p>
           </motion.div>
         ))}

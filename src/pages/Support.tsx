@@ -45,7 +45,7 @@ const Support = () => {
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-foreground">{content.discord_label}</h3>
+              <h2 className="font-semibold text-foreground">{content.discord_label}</h2>
               <p className="text-sm text-muted-foreground">{content.discord_description}</p>
             </div>
             <ExternalLink className="w-5 h-5 text-muted-foreground" />
@@ -56,7 +56,7 @@ const Support = () => {
               <Mail className="w-6 h-6 text-secondary" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Email</h3>
+              <h2 className="font-semibold text-foreground">Email</h2>
               <p className="text-sm text-muted-foreground">{content.email}</p>
             </div>
           </motion.div>
@@ -67,7 +67,7 @@ const Support = () => {
                 <Info className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-foreground">Extra Information</h3>
+                <h2 className="font-semibold text-foreground">Extra Information</h2>
                 <p className="text-sm text-muted-foreground whitespace-pre-wrap">{content.extra_info}</p>
               </div>
             </motion.div>
