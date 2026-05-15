@@ -71,8 +71,8 @@ const Index = () => {
     <div className="min-h-screen relative">
       <PageSeo
         pageKey="home"
-        title="Gallium — The Free All-in-One Discord Bot for Moderation, Economy, Utility, Music & Fun"
-        description="Gallium is a powerful free Discord bot built for modern communities. Get advanced moderation and AutoMod, a complete economy with shops and gambling, utility tools like translation and IP lookup, music playback, fun games, role and ticket management, and a public status page with live uptime — all in one bot."
+        title="Gallium — Free All-in-One Discord Bot"
+        description="Free Discord bot for moderation, economy, utility, music, fun, and live uptime — all in one place."
         path="/"
       />
       {/* Animated background elements */}
@@ -138,11 +138,13 @@ const Index = () => {
             </motion.div>
 
             <h1 className="text-6xl md:text-8xl font-black mb-8 leading-[0.9] tracking-tight">
+              <span className="sr-only">Gallium — The All-in-One Discord Bot</span>
               <motion.span
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
                 className="block text-foreground"
+                aria-hidden="true"
               >
                 {heroContent.title}
               </motion.span>
@@ -151,6 +153,7 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
                 className="block gradient-text"
+                aria-hidden="true"
                 style={{ lineHeight: "1.1" }}
               >
                 {heroContent.highlight}
