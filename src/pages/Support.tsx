@@ -23,7 +23,7 @@ const Support = () => {
 
   return (
     <div className="min-h-screen pt-24 pb-16">
-      <PageSeo pageKey="support" title="Support | Gallium" description={content.description} path="/support" />
+      <PageSeo pageKey="support" title="Gallium Support — Help, Docs & Discord Community" description="Get help with Gallium: live Discord community support, documentation, FAQs, troubleshooting tips, and direct contact channels." path="/support" />
       <div className="container mx-auto px-4 max-w-2xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold mb-4"><span className="text-primary text-glow">{content.title}</span></h1>

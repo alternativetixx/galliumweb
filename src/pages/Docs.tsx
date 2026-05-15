@@ -43,8 +43,8 @@ const Docs = () => {
     <div className="min-h-screen pt-24 pb-16">
       <PageSeo
         pageKey="docs"
-        title="Gallium Documentation — Setup, Guides & Frequently Asked Questions"
-        description="Get started with the Gallium Discord bot: invite the bot, configure permissions, set a custom prefix, enable AutoMod, manage moderation, economy and music modules, and find answers to the most common questions in our complete documentation hub."
+        title="Gallium Docs — Setup, Guides & FAQ"
+        description="Set up the Gallium Discord bot: invite, permissions, custom prefix, AutoMod, moderation, economy, and music — plus answers to common questions."
         path="/docs"
         jsonLd={{
           "@context": "https://schema.org",

@@ -13,8 +13,8 @@ const About = () => (
   <div className="min-h-screen pt-24 pb-16">
     <PageSeo
       pageKey="about"
-      title="About Gallium — The Story Behind a Free, Community-First Discord Bot"
-      description="Learn about Gallium: a passion project built to make Discord servers safer, smarter, and more fun. Discover our mission, our community-first values, our commitment to privacy and transparency, and how we ship updates based on real user feedback."
+      title="About Gallium — Community-First Discord Bot"
+      description="Learn about Gallium: a community-first Discord bot built for safer, smarter, more fun servers. Our mission, values, and roadmap."
       path="/about"
     />
     <div className="container mx-auto px-4 max-w-3xl">
