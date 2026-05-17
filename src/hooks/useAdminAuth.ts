@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { logAction } from "@/lib/audit";
 
-const ADMIN_EMAIL = "krishabbastakoti@gmail.com";
+const ADMIN_EMAIL = "gallium.bot@gmail.com";
 
 export const useAdminAuth = () => {
   const [user, setUser] = useState<User | null>(null);

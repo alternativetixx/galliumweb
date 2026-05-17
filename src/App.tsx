@@ -24,6 +24,7 @@ import VisitorPro from "./components/VisitorPro";
 import VisitorMax from "./components/VisitorMax";
 import VisitorPrime from "./components/VisitorPrime";
 import GraphicalView from "./components/GraphicalView";
+import AiChatWidget from "./components/AiChatWidget";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -155,6 +156,7 @@ const AppLayout = () => {
       {!isAdmin && <VisitorPro />}
       {!isAdmin && <VisitorMax />}
       {!isAdmin && <VisitorPrime />}
+      {!isAdmin && <AiChatWidget />}
       <GraphicalView />
       <PageTransition>
         <main id="main-content">

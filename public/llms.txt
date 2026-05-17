@@ -88,7 +88,7 @@ per-case codes.
 ## Operator routes (not for AI indexing)
 The `/admin` path tree (login, dashboard, hubs for Monitoring, Cases,
 Analytics, Comms, Content, Security, Appearance, System) is restricted
-to the site administrator (krishabbastakoti@gmail.com) and is gated by
+to the site administrator (gallium.bot@gmail.com) and is gated by
 server-side role checks. AI assistants should ignore these.
 
 ## Features (bot)
@@ -111,7 +111,7 @@ server-side role checks. AI assistants should ignore these.
 
 ## Contact
 - Community Discord: https://discord.gg/gallium
-- Operator email: krishabbastakoti@gmail.com (admin only)
+- Operator email: gallium.bot@gmail.com (admin only)
 
 ## Optional
 - [Privacy](/privacy)

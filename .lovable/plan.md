@@ -30,7 +30,7 @@
 ### Authentication (Supabase)
 
 - Login page at `/admin` with email + password
-- Only `krishabbastakoti@gmail.com` can access (first password entered becomes the password via Supabase signup flow)
+- Only `gallium.bot@gmail.com` can access (first password entered becomes the password via Supabase signup flow)
 - 2FA setup available in personal settings (TOTP-based)
 - Password change (direct update, no email confirmation)
 
