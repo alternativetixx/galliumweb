@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.weekly-digest]
 verify_jwt = false
+
+[functions.ai-chat]
+verify_jwt = false
+
+[functions.knowledge-sync]
+verify_jwt = false
