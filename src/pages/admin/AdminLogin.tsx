@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Lock, Mail } from "lucide-react";
 import { logLogin, logAction } from "@/lib/audit";
 
-const ADMIN_EMAIL = "krishabbastakoti@gmail.com";
+const ADMIN_EMAIL = "gallium.bot@gmail.com";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
