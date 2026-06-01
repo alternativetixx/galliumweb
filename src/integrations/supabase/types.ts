@@ -41,6 +41,30 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_ip_allowlist: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          ip: string
+          label: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          ip: string
+          label?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          ip?: string
+          label?: string
+        }
+        Relationships: []
+      }
       admin_notifications: {
         Row: {
           created_at: string
@@ -98,6 +122,33 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_chat_citations: {
+        Row: {
+          created_at: string
+          id: string
+          knowledge_id: string | null
+          knowledge_title: string
+          message_id: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          knowledge_id?: string | null
+          knowledge_title?: string
+          message_id: string
+          source?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          knowledge_id?: string | null
+          knowledge_title?: string
+          message_id?: string
+          source?: string
+        }
+        Relationships: []
+      }
       ai_chat_conversations: {
         Row: {
           created_at: string
@@ -118,6 +169,33 @@ export type Database = {
           id?: string
           title?: string
           updated_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
+      ai_chat_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          message_id: string
+          rating: number
+          visitor_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: number
+          visitor_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: number
           visitor_id?: string
         }
         Relationships: []
@@ -153,6 +231,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ai_chat_shares: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          share_code: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          share_code: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          share_code?: string
+        }
+        Relationships: []
       }
       ai_page_cache: {
         Row: {
@@ -316,6 +415,39 @@ export type Database = {
         }
         Relationships: []
       }
+      broadcast_schedule: {
+        Row: {
+          active: boolean
+          created_at: string
+          ends_at: string
+          id: string
+          message: string
+          starts_at: string
+          title: string
+          variant: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          ends_at: string
+          id?: string
+          message?: string
+          starts_at: string
+          title: string
+          variant?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string
+          id?: string
+          message?: string
+          starts_at?: string
+          title?: string
+          variant?: string
+        }
+        Relationships: []
+      }
       changelog_entries: {
         Row: {
           case_id: string | null
@@ -385,6 +517,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      command_ratings: {
+        Row: {
+          command_id: string
+          created_at: string
+          id: string
+          rating: number
+          visitor_id: string
+        }
+        Insert: {
+          command_id: string
+          created_at?: string
+          id?: string
+          rating: number
+          visitor_id: string
+        }
+        Update: {
+          command_id?: string
+          created_at?: string
+          id?: string
+          rating?: number
+          visitor_id?: string
+        }
+        Relationships: []
       }
       commands: {
         Row: {
@@ -782,6 +938,30 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      page_bookmarks: {
+        Row: {
+          created_at: string
+          id: string
+          path: string
+          title: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          path: string
+          title?: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          path?: string
+          title?: string
+          visitor_id?: string
         }
         Relationships: []
       }
