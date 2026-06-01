@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
 
   try {
-    const { conversation_id, visitor_id, message } = await req.json();
+    const { conversation_id, visitor_id, message, stream = false, model: modelOverride } = await req.json();
     if (!message || typeof message !== "string") {
       return json({ error: "Missing message" }, 400);
     }
@@ -33,7 +33,10 @@ Deno.serve(async (req) => {
     }
 
     // Persist user message
-    await supabase.from("ai_chat_messages").insert({ conversation_id: convId, role: "user", content: message });
+    const { data: userMsg } = await supabase
+      .from("ai_chat_messages")
+      .insert({ conversation_id: convId, role: "user", content: message })
+      .select("id").single();
 
     // Load chat history (last 20)
     const { data: history } = await supabase
@@ -46,7 +49,7 @@ Deno.serve(async (req) => {
     // Load knowledge (enabled only, top 80 by recency)
     const { data: kb } = await supabase
       .from("knowledge_base")
-      .select("title, content, category")
+      .select("id, title, content, category")
       .eq("enabled", true)
       .order("updated_at", { ascending: false })
       .limit(80);
@@ -59,7 +62,7 @@ Deno.serve(async (req) => {
     // Load config
     const { data: cfg } = await supabase.from("ai_settings").select("value").eq("key", "chat_config").maybeSingle();
     const config = (cfg?.value as any) || {};
-    const model = config.model || "google/gemini-3-flash-preview";
+    const model = modelOverride || config.model || "google/gemini-3-flash-preview";
     const systemPrompt = config.system_prompt || "You are the Gallium Discord Bot assistant.";
 
     const kbBlock = (kb || []).map((k) => `### ${k.title} (${k.category})\n${k.content}`).join("\n\n");
@@ -72,11 +75,92 @@ Deno.serve(async (req) => {
       ...(history || []).map((m) => ({ role: m.role, content: m.content })),
     ];
 
+    // Streaming branch
+    if (stream) {
+      const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${LOVABLE_API_KEY}` },
+        body: JSON.stringify({ model, messages, temperature: 0.4, stream: true }),
+      });
+      if (!upstream.ok || !upstream.body) {
+        const t = await upstream.text();
+        if (upstream.status === 429) return json({ error: "Rate limit. Try again." }, 429);
+        if (upstream.status === 402) return json({ error: "AI credits exhausted." }, 402);
+        return json({ error: `AI gateway: ${t}` }, 502);
+      }
+      let assembled = "";
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder();
+      const encoder = new TextEncoder();
+
+      const out = new ReadableStream({
+        async start(controller) {
+          // emit metadata first so client can persist message ids
+          const meta = JSON.stringify({ type: "meta", conversation_id: convId, user_message_id: userMsg?.id });
+          controller.enqueue(encoder.encode(`data: ${meta}\n\n`));
+
+          let buf = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let nl: number;
+            while ((nl = buf.indexOf("\n")) !== -1) {
+              let line = buf.slice(0, nl);
+              buf = buf.slice(nl + 1);
+              if (line.endsWith("\r")) line = line.slice(0, -1);
+              if (!line.startsWith("data: ")) continue;
+              const payload = line.slice(6).trim();
+              if (payload === "[DONE]") break;
+              try {
+                const j = JSON.parse(payload);
+                const delta = j.choices?.[0]?.delta?.content;
+                if (delta) {
+                  assembled += delta;
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "delta", content: delta })}\n\n`));
+                }
+              } catch { /* partial */ }
+            }
+          }
+
+          // persist assistant message
+          const { data: assistantMsg } = await supabase
+            .from("ai_chat_messages")
+            .insert({ conversation_id: convId, role: "assistant", content: assembled })
+            .select("id").single();
+
+          // citation detection: KB titles substring-matched in the reply
+          const citations: { knowledge_id: string; knowledge_title: string; source: string }[] = [];
+          const lower = assembled.toLowerCase();
+          for (const k of (kb || [])) {
+            const keyTerm = k.title.replace(/^(Command|FAQ|Blog|Changelog)[:\s]+/i, "").toLowerCase();
+            if (keyTerm.length >= 3 && lower.includes(keyTerm)) {
+              citations.push({ knowledge_id: k.id, knowledge_title: k.title, source: "knowledge_base" });
+            }
+          }
+          if (assistantMsg && citations.length) {
+            await supabase.from("ai_chat_citations").insert(
+              citations.slice(0, 10).map((c) => ({ message_id: assistantMsg.id, ...c }))
+            );
+          }
+          await supabase.from("ai_chat_conversations").update({ updated_at: new Date().toISOString() }).eq("id", convId);
+
+          const done = JSON.stringify({ type: "done", assistant_message_id: assistantMsg?.id, citations });
+          controller.enqueue(encoder.encode(`data: ${done}\n\n`));
+          controller.close();
+        },
+      });
+
+      return new Response(out, {
+        headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      });
+    }
+
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Lovable-API-Key": LOVABLE_API_KEY,
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
       },
       body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 700 }),
     });
@@ -89,10 +173,33 @@ Deno.serve(async (req) => {
     const data = await resp.json();
     const reply: string = data?.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
 
-    await supabase.from("ai_chat_messages").insert({ conversation_id: convId, role: "assistant", content: reply });
+    const { data: assistantMsg } = await supabase
+      .from("ai_chat_messages")
+      .insert({ conversation_id: convId, role: "assistant", content: reply })
+      .select("id").single();
+
+    const citations: { knowledge_id: string; knowledge_title: string; source: string }[] = [];
+    const lower = reply.toLowerCase();
+    for (const k of (kb || [])) {
+      const keyTerm = k.title.replace(/^(Command|FAQ|Blog|Changelog)[:\s]+/i, "").toLowerCase();
+      if (keyTerm.length >= 3 && lower.includes(keyTerm)) {
+        citations.push({ knowledge_id: k.id, knowledge_title: k.title, source: "knowledge_base" });
+      }
+    }
+    if (assistantMsg && citations.length) {
+      await supabase.from("ai_chat_citations").insert(
+        citations.slice(0, 10).map((c) => ({ message_id: assistantMsg.id, ...c }))
+      );
+    }
     await supabase.from("ai_chat_conversations").update({ updated_at: new Date().toISOString() }).eq("id", convId);
 
-    return json({ conversation_id: convId, reply });
+    return json({
+      conversation_id: convId,
+      reply,
+      user_message_id: userMsg?.id,
+      assistant_message_id: assistantMsg?.id,
+      citations,
+    });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);
   }
