@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Terminal, Star, Copy, Check } from "lucide-react";
+import { Search, Terminal, Star, Copy, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -39,11 +39,22 @@ const Commands = () => {
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [showOnlyFavs, setShowOnlyFavs] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [ratings, setRatings] = useState<Record<string, 1 | -1>>({});
   const visitorId = getVisitorId();
 
   const loadFavs = () => {
     supabase.from("command_favorites").select("command_id").eq("visitor_id", visitorId).then(({ data }) => {
       if (data) setFavs(new Set(data.map((f: any) => f.command_id)));
+    });
+  };
+
+  const loadRatings = () => {
+    supabase.from("command_ratings").select("command_id, rating").eq("visitor_id", visitorId).then(({ data }) => {
+      if (data) {
+        const map: Record<string, 1 | -1> = {};
+        data.forEach((r: any) => { map[r.command_id] = r.rating; });
+        setRatings(map);
+      }
     });
   };
 
@@ -57,6 +68,7 @@ const Commands = () => {
   useEffect(() => {
     loadCommands();
     loadFavs();
+    loadRatings();
     const channel = supabase
       .channel(`commands-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "commands" }, () => loadCommands())
@@ -71,6 +83,16 @@ const Commands = () => {
     } else {
       await supabase.from("command_favorites").insert({ visitor_id: visitorId, command_id: id });
       setFavs(new Set([...favs, id]));
+    }
+  };
+
+  const rate = async (id: string, rating: 1 | -1) => {
+    if (ratings[id] === rating) {
+      await supabase.from("command_ratings").delete().eq("visitor_id", visitorId).eq("command_id", id);
+      const cp = { ...ratings }; delete cp[id]; setRatings(cp);
+    } else {
+      await supabase.from("command_ratings").upsert({ visitor_id: visitorId, command_id: id, rating }, { onConflict: "command_id,visitor_id" });
+      setRatings({ ...ratings, [id]: rating });
     }
   };
 
@@ -246,6 +268,11 @@ const Commands = () => {
                         {cmd.usage}
                       </motion.code>
                     )}
+                    <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <span>Helpful?</span>
+                      <button onClick={() => rate(cmd.id, 1)} aria-label={`Rate ${cmd.name} helpful`} className={`p-1 rounded hover:bg-green-500/10 ${ratings[cmd.id] === 1 ? "text-green-400" : ""}`}><ThumbsUp size={11} /></button>
+                      <button onClick={() => rate(cmd.id, -1)} aria-label={`Rate ${cmd.name} not helpful`} className={`p-1 rounded hover:bg-red-500/10 ${ratings[cmd.id] === -1 ? "text-red-400" : ""}`}><ThumbsDown size={11} /></button>
+                    </div>
                   </div>
                 </motion.div>
               );
