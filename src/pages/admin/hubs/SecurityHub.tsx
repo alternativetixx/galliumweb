@@ -1,5 +1,5 @@
 import HubShell from "./HubShell";
-import { Shield, Key, Clock, ShieldCheck } from "lucide-react";
+import { Shield, Key, Clock, ShieldCheck, Globe } from "lucide-react";
 import AdminActivityLog from "../AdminActivityLog";
 import AdminSessions from "../AdminSessions";
 import Admin2fa from "../Admin2fa";
@@ -7,6 +7,7 @@ import AdminPassword from "../AdminPassword";
 import AdminLoginHistory from "../AdminLoginHistory";
 import AdminApiKeys from "../AdminApiKeys";
 import AdminConfirmSettings from "../AdminConfirmSettings";
+import AdminIpAllowlist from "../AdminIpAllowlist";
 
 const SecurityHub = () => (
   <HubShell
@@ -20,6 +21,7 @@ const SecurityHub = () => (
       { key: "password", label: "Password", icon: Key, render: () => <AdminPassword /> },
       { key: "api-keys", label: "API keys", icon: Key, render: () => <AdminApiKeys /> },
       { key: "confirms", label: "Confirmations", icon: ShieldCheck, render: () => <AdminConfirmSettings /> },
+      { key: "ip-allow", label: "IP allowlist", icon: Globe, render: () => <AdminIpAllowlist /> },
     ]}
   />
 );

@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Newspaper } from "lucide-react";
 import PageSeo from "@/components/PageSeo";
+import RssCard from "@/components/RssCard";
+import ShareToDiscord from "@/components/ShareToDiscord";
 
 const Blog = () => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -34,6 +36,7 @@ const Blog = () => {
         </motion.div>
 
         <div className="space-y-4">
+          <RssCard />
           {posts.map((p, i) => (
             <motion.article
               key={p.id}
@@ -48,6 +51,9 @@ const Blog = () => {
               <p className="text-xs text-muted-foreground mb-3">{p.published_at && new Date(p.published_at).toLocaleDateString()}</p>
               {p.excerpt && <p className="text-sm text-muted-foreground mb-3">{p.excerpt}</p>}
               <p className="text-sm text-foreground/80 whitespace-pre-wrap">{p.content}</p>
+              <div className="mt-3 flex justify-end">
+                <ShareToDiscord url={`${window.location.origin}/blog#${p.slug}`} text={p.title} />
+              </div>
             </motion.article>
           ))}
           {posts.length === 0 && <p className="text-center text-muted-foreground py-12">No posts yet.</p>}

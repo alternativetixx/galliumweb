@@ -1,5 +1,5 @@
 import HubShell from "./HubShell";
-import { Type, FileText, Megaphone, Clock, Users, Image, Newspaper, Terminal, Flag, Brain } from "lucide-react";
+import { Type, FileText, Megaphone, Clock, Users, Image, Newspaper, Terminal, Flag, Brain, Calendar } from "lucide-react";
 import AdminHero from "../AdminHero";
 import AdminFaq from "../AdminFaq";
 import AdminAnnouncement from "../AdminAnnouncement";
@@ -10,6 +10,7 @@ import AdminBlog from "../AdminBlog";
 import AdminCommands from "../AdminCommands";
 import AdminFeatureFlags from "../AdminFeatureFlags";
 import AdminKnowledge from "../AdminKnowledge";
+import AdminBroadcastSchedule from "../AdminBroadcastSchedule";
 
 const ContentHub = () => (
   <HubShell
@@ -22,6 +23,7 @@ const ContentHub = () => (
       { key: "blog", label: "Blog", icon: Newspaper, render: () => <AdminBlog /> },
       { key: "faq", label: "FAQ", icon: FileText, render: () => <AdminFaq /> },
       { key: "announcement", label: "Announcement", icon: Megaphone, render: () => <AdminAnnouncement /> },
+      { key: "broadcasts", label: "Scheduled broadcasts", icon: Calendar, render: () => <AdminBroadcastSchedule /> },
       { key: "team", label: "Team", icon: Users, render: () => <AdminTeam /> },
       { key: "logo", label: "Logo", icon: Image, render: () => <AdminLogo /> },
       { key: "flags", label: "Feature flags", icon: Flag, render: () => <AdminFeatureFlags /> },

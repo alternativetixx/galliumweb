@@ -25,6 +25,8 @@ import VisitorMax from "./components/VisitorMax";
 import VisitorPrime from "./components/VisitorPrime";
 import GraphicalView from "./components/GraphicalView";
 import AiChatWidget from "./components/AiChatWidget";
+import BookmarkButton from "./components/BookmarkButton";
+import WhatsNewBadge from "./components/WhatsNewBadge";
 import { usePageView } from "./hooks/usePageView";
 
 import Index from "./pages/Index";
@@ -157,6 +159,8 @@ const AppLayout = () => {
       {!isAdmin && <VisitorMax />}
       {!isAdmin && <VisitorPrime />}
       {!isAdmin && <AiChatWidget />}
+      {!isAdmin && <BookmarkButton />}
+      {!isAdmin && <WhatsNewBadge />}
       <GraphicalView />
       <PageTransition>
         <main id="main-content">

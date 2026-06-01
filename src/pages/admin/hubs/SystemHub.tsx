@@ -1,5 +1,5 @@
 import HubShell from "./HubShell";
-import { Download, Trash2, Clock, Wrench, Zap, Sparkles, Crown, Rocket, Flame } from "lucide-react";
+import { Download, Trash2, Clock, Wrench, Zap, Sparkles, Crown, Rocket, Flame, HeartPulse } from "lucide-react";
 import AdminBackup from "../AdminBackup";
 import AdminExport from "../AdminExport";
 import AdminCronJobs from "../AdminCronJobs";
@@ -10,6 +10,7 @@ import AdminProPack from "../AdminProPack";
 import AdminEliteTools from "../AdminEliteTools";
 import AdminLegendTools from "../AdminLegendTools";
 import AdminTitanTools from "../AdminTitanTools";
+import AdminCronHealth from "../AdminCronHealth";
 
 const SystemHub = () => (
   <HubShell
@@ -19,6 +20,7 @@ const SystemHub = () => (
       { key: "backup", label: "Backup / restore", icon: Download, render: () => <AdminBackup /> },
       { key: "export", label: "Data export", icon: Download, render: () => <AdminExport /> },
       { key: "cron", label: "Scheduled jobs", icon: Clock, render: () => <AdminCronJobs /> },
+      { key: "cron-health", label: "Cron health", icon: HeartPulse, render: () => <AdminCronHealth /> },
       { key: "retention", label: "Data retention", icon: Trash2, render: () => <AdminRetention /> },
       { key: "toolbox", label: "Admin toolbox", icon: Wrench, render: () => <AdminToolbox /> },
       { key: "powerpack", label: "Power Pack", icon: Zap, render: () => <AdminPowerPack /> },
